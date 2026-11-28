@@ -17,8 +17,9 @@
 
   If Claude fails or hits a usage limit, or a posts check fails, nothing is
   committed (so nothing is posted), the run's files are saved to the log
-  folder and removed, and an alert is emailed through Resend when the user
-  environment variables NUKT_RESEND_API_KEY and NUKT_ALERT_EMAIL are set.
+  folder and removed, and an alert is emailed through the Worker's POST /alert
+  endpoint when the user environment variables NUKT_ALERT_URL and
+  NUKT_ALERT_TOKEN are set.
   Logs: agents/social/logs/ (git-ignored)
 
   -Preview       print the dates, run context head and exact command; no git, no Claude.
@@ -60,23 +61,23 @@ function Write-Log([string] $Message) {
   Write-Output $line
 }
 
+<#
+  Alerts go through the Worker's POST /alert endpoint, which emails them with
+  the Cloudflare send_email binding. Needs user environment variables
+  NUKT_ALERT_URL (https://<worker>/alert) and NUKT_ALERT_TOKEN (= ALERT_TOKEN).
+#>
 function Send-Alert([string] $Subject, [string] $Message) {
-  $apiKey = [Environment]::GetEnvironmentVariable('NUKT_RESEND_API_KEY', 'User')
-  $to = [Environment]::GetEnvironmentVariable('NUKT_ALERT_EMAIL', 'User')
-  if (-not $apiKey -or -not $to) {
-    Write-Log 'Alert not sent: NUKT_RESEND_API_KEY / NUKT_ALERT_EMAIL are not set.'
+  $url = [Environment]::GetEnvironmentVariable('NUKT_ALERT_URL', 'User')
+  $token = [Environment]::GetEnvironmentVariable('NUKT_ALERT_TOKEN', 'User')
+  if (-not $url -or -not $token) {
+    Write-Log 'Alert not sent: NUKT_ALERT_URL / NUKT_ALERT_TOKEN are not set.'
     return
   }
-  $body = @{
-    from    = 'Nukt Social <onboarding@resend.dev>'
-    to      = @($to)
-    subject = "[nukt-social] $Subject"
-    text    = "$Message`n`nLog: $Log"
-  } | ConvertTo-Json
+  $body = @{ subject = $Subject; text = "$Message`n`nLog: $Log" } | ConvertTo-Json
   try {
-    Invoke-RestMethod -Method Post -Uri 'https://api.resend.com/emails' -ContentType 'application/json' `
-      -Headers @{ Authorization = "Bearer $apiKey" } -Body ([Text.Encoding]::UTF8.GetBytes($body)) | Out-Null
-    Write-Log "Alert sent to $to."
+    Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' `
+      -Headers @{ Authorization = "Bearer $token" } -Body ([Text.Encoding]::UTF8.GetBytes($body)) | Out-Null
+    Write-Log 'Alert sent through the Worker.'
   } catch {
     Write-Log "Alert could not be sent: $($_.Exception.Message)"
   }

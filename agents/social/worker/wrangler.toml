@@ -2,7 +2,8 @@ name = "nukt-social"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# Every 15 minutes: posts whatever is due. Post times live in the queue files (US Eastern).
+# Every 15 minutes: confirms Buffer posts and publishes whatever is due.
+# Post times live in the queue files (US Eastern).
 [triggers]
 crons = ["*/15 * * * *"]
 
@@ -11,19 +12,23 @@ crons = ["*/15 * * * *"]
 binding = "SOCIAL_KV"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
+# Cloudflare Email Service. nukt.agency must be onboarded to Email Sending and
+# ALERT_EMAIL verified as a destination address (Workers Free sends only there).
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["alerts@nukt.agency"]
+
 [vars]
 GITHUB_REPO = "mkukhalil/Agency-portfolio"
 GITHUB_BRANCH = "main"
-GRAPH_API_VERSION = "v21.0"
-# Your workers.dev URL, used for the signed image link sent to Make.com.
-PUBLIC_URL = "https://nukt-social.REPLACE_WITH_SUBDOMAIN.workers.dev"
-ALERT_FROM = "Nukt Social <onboarding@resend.dev>"
+# Card images are served by the site build at <SITE_URL>/social/<date>-<n>.png
+SITE_URL = "https://nukt.agency"
+ALERT_FROM = "alerts@nukt.agency"
 
 # Secrets (never commit): set each with `npx wrangler secret put NAME`
-#   GITHUB_TOKEN        fine-grained token, this repo only, Contents: read-only
-#   FB_PAGE_ID          numeric Facebook Page ID
-#   FB_PAGE_TOKEN       long-lived Page access token
-#   MAKE_WEBHOOK_URL    Make.com custom webhook URL
-#   RESEND_API_KEY      Resend API key
-#   ALERT_EMAIL         where alerts and the Monday digest go
-#   IMAGE_SIGNING_KEY   any long random string
+#   GITHUB_TOKEN                fine-grained token, this repo only, Contents: read-only
+#   BUFFER_API_KEY              Buffer API key (publish.buffer.com/settings/api)
+#   BUFFER_FACEBOOK_CHANNEL_ID  from agents/social/buffer-probe.mjs
+#   BUFFER_LINKEDIN_CHANNEL_ID  from agents/social/buffer-probe.mjs
+#   ALERT_EMAIL                 your verified destination address
+#   ALERT_TOKEN                 long random string; the laptop sends it to POST /alert

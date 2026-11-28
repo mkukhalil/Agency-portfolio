@@ -1,6 +1,5 @@
-/** Reads queue day files and images from the repo with a fine-grained read-only token. */
+/** Reads queue day files from the repo with a fine-grained read-only token. */
 const API = 'https://api.github.com';
-export const IMAGE_NAME = /^\d{4}-\d{2}-\d{2}-[12]\.png$/;
 
 async function getRaw(env, path) {
   const ref = encodeURIComponent(env.GITHUB_BRANCH || 'main');
@@ -32,12 +31,3 @@ export async function getQueueDay(env, date) {
   }
   return day;
 }
-
-export async function getImage(env, name) {
-  if (!IMAGE_NAME.test(name)) throw new Error(`Unexpected image name ${name}`);
-  const response = await getRaw(env, `agents/social/images/${name}`);
-  if (!response) throw new Error(`Image not found: ${name}`);
-  return response.arrayBuffer();
-}
-
-export const imageName = (post) => post.image.split('/').pop();

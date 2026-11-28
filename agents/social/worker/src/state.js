@@ -45,3 +45,11 @@ export async function appendLog(kv, date, events) {
   const existing = await getLog(kv, date);
   await kv.put(`log:${date}`, JSON.stringify([...existing, ...events]), { expirationTtl: LOG_TTL_SECONDS });
 }
+
+/**
+ * Posts Buffer has accepted but not yet confirmed as sent:
+ * [{ postId, platform, bufferId, submittedAt, date }]. Checked on every tick.
+ */
+export const getPending = async (kv) => (await kv.get('pending', 'json')) ?? [];
+
+export const setPending = (kv, pending) => kv.put('pending', JSON.stringify(pending));

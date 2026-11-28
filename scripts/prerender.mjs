@@ -4,7 +4,7 @@
  *
  * Expects `vite build` (client → dist) and `vite build --ssr` (server → dist/.ssr).
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -52,5 +52,13 @@ await writeFile(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>\n`,
 );
 console.log(`  sitemap.xml with ${sitemapUrls.length} URLs`);
+
+// Social card images: stable public URLs for Buffer (/social/<date>-<n>.png).
+// Not routes, so never in the sitemap; public/_headers marks them noindex.
+const CARDS_DIR = resolve('agents/social/images');
+const cards = (await readdir(CARDS_DIR).catch(() => [])).filter((file) => /^\d{4}-\d{2}-\d{2}-[12]\.png$/.test(file));
+await mkdir(join(DIST, 'social'), { recursive: true });
+await Promise.all(cards.map((file) => copyFile(join(CARDS_DIR, file), join(DIST, 'social', file))));
+console.log(`  social cards: ${cards.length} copied to /social/`);
 
 await rm(SSR_DIR, { recursive: true, force: true });

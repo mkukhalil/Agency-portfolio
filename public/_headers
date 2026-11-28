@@ -15,3 +15,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/social/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600

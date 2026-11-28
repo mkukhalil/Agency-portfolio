@@ -3,19 +3,27 @@ import { getLog } from './state.js';
 import { addDays, formatEastern } from './time.js';
 import { escapeHtml } from './util.js';
 
-/** Sends through Resend; throws so callers can log a delivery failure. */
+/**
+ * Sends through Cloudflare Email Service (send_email binding "EMAIL") from
+ * ALERT_FROM (alerts@nukt.agency) to ALERT_EMAIL, a verified destination address.
+ * Throws on failure so callers can log it.
+ */
 export async function sendEmail(env, subject, html) {
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.ALERT_FROM || 'Nukt Social <onboarding@resend.dev>',
-      to: [env.ALERT_EMAIL],
-      subject,
-      html,
-    }),
+  const text = html
+    .replace(/<br\s*\/?>|<\/(p|li|tr|h2)>/g, '\n')
+    .replace(/<\/td>/g, ' | ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+  await env.EMAIL.send({
+    from: env.ALERT_FROM || 'alerts@nukt.agency',
+    to: env.ALERT_EMAIL,
+    subject,
+    html,
+    text,
   });
-  if (!response.ok) throw new Error(`Resend ${response.status}: ${(await response.text()).slice(0, 200)}`);
 }
 
 export const sendAlert = (env, date, problems) =>
