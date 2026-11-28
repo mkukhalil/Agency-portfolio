@@ -10,7 +10,7 @@ crons = ["*/15 * * * *"]
 # Create with: npx wrangler kv namespace create SOCIAL_KV  → paste the id below.
 [[kv_namespaces]]
 binding = "SOCIAL_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "47ebdf6a2bc9425cb34cf7bb9406c802"
 
 # Cloudflare Email Service. nukt.agency must be onboarded to Email Sending and
 # ALERT_EMAIL verified as a destination address (Workers Free sends only there).

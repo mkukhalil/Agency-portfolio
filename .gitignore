@@ -35,3 +35,4 @@ agents/social/worker/.dev.vars
 # Brand asset source files (kept outside the repo)
 nukt-logo/
 nukt-logo.zip
+agents/social/worker/set-secrets.ps1
