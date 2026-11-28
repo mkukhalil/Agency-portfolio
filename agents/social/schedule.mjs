@@ -70,12 +70,45 @@ export function pickSlots(count, start, random) {
   return null;
 }
 
+/**
+ * One-off quick slot (--start-in N): the first platform goes out N to N+10
+ * minutes from now, the second 30–60 minutes after it. Same non-round-minute
+ * and 08:00–18:00 ET rules. Only for today's (Eastern) date and a single post.
+ */
+export const QUICK = { spread: 10, minGap: 30, maxGap: 60 };
+
+export function pickQuickSlot(date, now, startIn, random) {
+  const current = easternParts(now);
+  if (current.date !== date) throw new Error(`--start-in only works for today's US Eastern date (${current.date}), not ${date}`);
+  const start = current.minutes + startIn;
+  for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+    const first = randomInt(random, start, start + QUICK.spread);
+    const second = first + randomInt(random, QUICK.minGap, QUICK.maxGap);
+    if (first < POST_WINDOW.start || second > POST_WINDOW.end || isRound(first) || isRound(second)) continue;
+    const [a, b] = random() < 0.5 ? PLATFORMS : [...PLATFORMS].reverse();
+    return { [a]: first, [b]: second };
+  }
+  return null;
+}
+
 /** Adds `schedule` (UTC ISO) and `scheduleEastern` (readable) to each post of a day file. */
-export function scheduleDay(day, { now = Date.now(), random = Math.random } = {}) {
+export function scheduleDay(day, { now = Date.now(), random = Math.random, startIn } = {}) {
   const start = windowStart(day.date, now);
   let posts = day.posts;
-  let slots = start === Infinity ? null : pickSlots(posts.length, start, random);
   const notes = [];
+  let slots;
+
+  if (startIn !== undefined && posts.length) {
+    if (posts.length > 1) {
+      notes.push(`Quick schedule takes one post; dropped "${posts[1].card?.headline}".`);
+      posts = posts.slice(0, 1);
+    }
+    const slot = pickQuickSlot(day.date, now, startIn, random);
+    if (!slot) throw new Error(`${day.date}: no room ${startIn} minutes from now before 18:00 ET for both platforms`);
+    slots = [slot];
+  } else {
+    slots = start === Infinity ? null : pickSlots(posts.length, start, random);
+  }
 
   if (!slots && posts.length === 2) {
     notes.push(`Dropped "${posts[1].card?.headline}": no room left today for a second post 3 hours apart.`);
@@ -99,15 +132,18 @@ export function scheduleDay(day, { now = Date.now(), random = Math.random } = {}
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const files = process.argv.slice(2);
-  if (!files.length) {
-    console.error('Usage: node agents/social/schedule.mjs <queue-day.json> [...]');
+  const args = process.argv.slice(2);
+  const startInIndex = args.indexOf('--start-in');
+  const startIn = startInIndex >= 0 ? Number(args[startInIndex + 1]) : undefined;
+  const files = startInIndex < 0 ? args : args.filter((_, index) => index !== startInIndex && index !== startInIndex + 1);
+  if (!files.length || (startIn !== undefined && !(startIn >= 20 && startIn <= 240))) {
+    console.error('Usage: node agents/social/schedule.mjs [--start-in <20-240 minutes>] <queue-day.json> [...]');
     process.exit(2);
   }
   let failed = 0;
   for (const file of files) {
     try {
-      const { day, notes } = scheduleDay(JSON.parse(readFileSync(file, 'utf8')));
+      const { day, notes } = scheduleDay(JSON.parse(readFileSync(file, 'utf8')), { startIn });
       writeFileSync(file, `${JSON.stringify(day, null, 2)}\n`);
       notes.forEach((note) => console.log(`  note: ${note}`));
       for (const post of day.posts) {

@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { easternParts, easternToUtc, isoWeek } from '../worker/src/time.js';
-import { RULES, scheduleDay, seededRandom } from '../schedule.mjs';
+import { QUICK, RULES, scheduleDay, seededRandom } from '../schedule.mjs';
 import { blogSource } from './blog-fixture.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -107,6 +107,18 @@ step('scheduler: a late run only uses the rest of the day; drops a 2nd post that
   assert.equal(notes.length, 1);
   assert.ok(Date.parse(day.posts[0].schedule.facebook) >= now + 20 * 60_000);
   assert.throws(() => scheduleDay({ date: '2026-12-04', posts: [post(1)] }, { now: easternToUtc('2026-12-04', 17 * 60 + 50) }), /no time left/);
+});
+
+step('scheduler --start-in: first platform 30–40 min from now, second 30–60 min later', () => {
+  const now = easternToUtc('2026-11-28', 14 * 60 + 38);
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const { day } = scheduleDay({ date: '2026-11-28', posts: [post(1)] }, { now, random: seededRandom(seed), startIn: 30 });
+    const [first, second] = ['facebook', 'linkedin'].map((p) => Date.parse(day.posts[0].schedule[p])).sort((a, b) => a - b);
+    assert.ok(first >= now + 30 * 60_000 && first <= now + (30 + QUICK.spread) * 60_000, 'first in 30–40 min');
+    assert.ok(second - first >= 30 * 60_000 && second - first <= 60 * 60_000, 'second 30–60 min later');
+    assertScheduleRules('2026-11-28', day.posts);
+  }
+  assert.throws(() => scheduleDay({ date: '2026-11-29', posts: [post(1)] }, { now, startIn: 30 }), /only works for today's US Eastern date/);
 });
 
 // ---- Validator -------------------------------------------------------------

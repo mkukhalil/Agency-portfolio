@@ -25,9 +25,14 @@
   -Preview       print the dates, run context head and exact command; no git, no Claude.
   -WeekdaysOnly  exit quietly on Saturday and Sunday.
   -GuardOnly     run only the changed-files guard against the current working tree.
-  -Today         pretend today is this date (yyyy-MM-dd), for -Preview testing.
+  -Today         treat this date (yyyy-MM-dd) as today: for -Preview testing, or a
+                 one-off manual run for a given queue date (the Worker posts by US
+                 Eastern date).
+  -StartInMinutes  one-off quick schedule: the post's first platform goes out this
+                 many minutes after scheduling (+0-10), the second 30-60 minutes later.
+                 Only for today's US Eastern date; one post.
 #>
-param([switch] $Preview, [switch] $WeekdaysOnly, [switch] $GuardOnly, [string] $Today)
+param([switch] $Preview, [switch] $WeekdaysOnly, [switch] $GuardOnly, [string] $Today, [int] $StartInMinutes = 0)
 
 $ErrorActionPreference = 'Continue'
 $Now = if ($Today) { [datetime]::ParseExact($Today, 'yyyy-MM-dd', $null) } else { (Get-Date).Date }
@@ -207,7 +212,8 @@ if ($LASTEXITCODE -ne 0) { Exit-Run 1 'git pull --ff-only failed (diverged branc
 if (Test-Done) { Exit-Run 0 "Today's run ($TodayText) was completed elsewhere. Skipping." }
 
 $BlogStatus = Get-BlogStatus
-$BlogNeeded = $BlogStatus -eq 'needed'
+# The weekly blog belongs to weekday runs; a manual weekend run never writes one.
+$BlogNeeded = $BlogStatus -eq 'needed' -and $Now.DayOfWeek -notin @('Saturday', 'Sunday')
 Write-Log "Weekly blog: $BlogStatus"
 $ContextArgs = Get-ContextArgs $BlogNeeded
 $Context = (node @ContextArgs) -join "`n"
@@ -256,7 +262,9 @@ if (-not $BlogNeeded -and $NewBlogs) {
   if ($LASTEXITCODE -ne 0) { Set-BlogAside $NewBlogs; $NewBlogs = @(); $BlogProblem = "Blog post '$Slug' failed validation (see log); it was not published." }
 }
 
-node agents/social/schedule.mjs @DayFiles *>> $Log
+$ScheduleArgs = @('agents/social/schedule.mjs')
+if ($StartInMinutes -gt 0) { $ScheduleArgs += '--start-in', $StartInMinutes }
+node @ScheduleArgs @DayFiles *>> $Log
 if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Scheduling failed (see log); nothing was committed.' }
 
 # Posts are validated after the blog decision, so a teaser can never point at a blog that was set aside.
