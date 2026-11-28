@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-28",
+  "posts": [
+    {
+      "id": "2026-11-28-1",
+      "type": "tip",
+      "cta": true,
+      "linkedin": "Your website might be telling ChatGPT to stay away, and you'd never know.\n\nHere's a 10-minute check you can do yourself:\n\n1. Type yourwebsite.com/robots.txt into your browser.\n2. Look for a line that says \"User-agent: OAI-SearchBot\" followed by \"Disallow: /\".\n3. Also check for \"User-agent: *\" with \"Disallow: /\", which blocks every crawler.\n\nWhy it matters: OAI-SearchBot is the crawler OpenAI uses to surface websites in ChatGPT search. OpenAI says sites that block it won't be shown in ChatGPT search answers.\n\nDon't confuse it with GPTBot. That one collects content that may be used to train OpenAI's models. You can block GPTBot and still allow OAI-SearchBot.\n\nThese blocks often come from a theme, a plugin or an old setting nobody remembers adding.\n\nWant a second pair of eyes? Free AI visibility check: we'll check if ChatGPT and Google mention your business. {link}\n\n#AEO #SEO #SmallBusiness",
+      "facebook": "Quick check for this weekend: open yourwebsite.com/robots.txt and look for \"OAI-SearchBot\" next to \"Disallow\".\n\nThat's the crawler ChatGPT search uses to find websites. OpenAI says sites that block it won't show up in ChatGPT search answers. Sometimes a plugin or old setting adds that block without anyone noticing.\n\nIf you'd rather we look, here's our free AI visibility check: we'll check if ChatGPT and Google mention your business. {link}\n\nHave you ever opened your own robots.txt file?",
+      "link": "https://nukt.agency/services/seo-aeo",
+      "image": "agents/social/images/2026-11-28-1.png",
+      "card": {
+        "kicker": "10-minute SEO tip",
+        "headline": "Is your website telling ChatGPT to stay away?"
+      },
+      "sources": [
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "schedule": {
+        "facebook": "2026-11-28T21:03:00.000Z",
+        "linkedin": "2026-11-28T20:16:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Sat, Nov 28, 4:03 PM ET",
+        "linkedin": "Sat, Nov 28, 3:16 PM ET"
+      }
+    }
+  ]
+}
