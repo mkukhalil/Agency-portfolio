@@ -32,7 +32,7 @@ const ContactModalInfo = () => (
       <Mail size={17} />
       <div>
         <small>Prefer email?</small>
-        <a href="mailto:contact.nukt@gmail.com">contact.nukt@gmail.com</a>
+        <a href="mailto:contact@nukt.agency">contact@nukt.agency</a>
       </div>
     </div>
   </aside>

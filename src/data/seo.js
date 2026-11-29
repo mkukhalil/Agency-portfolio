@@ -14,7 +14,7 @@ export const SITE = {
   imageHeight: 630,
   imageAlt: 'Nukt — Web Development & SEO/AEO',
   logo: '/brand/nukt-app-icon-512.png',
-  email: 'contact.nukt@gmail.com',
+  email: 'contact@nukt.agency',
 };
 
 export const defaultMeta = {

@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
             },
             body: JSON.stringify({
                 from: 'Nukt Agency <contact@nukt.agency>',
-                to: ['contact.nukt@gmail.com'],
+                to: ['contact@nukt.agency'], // Cloudflare Email Routing forwards this to the inbox
                 reply_to: email,
                 subject: `New project inquiry from ${name}`,
                 html: `

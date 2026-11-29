@@ -49,6 +49,13 @@ const organization = () => ({
   url: `${SITE.url}/`,
   logo: `${SITE.url}${SITE.logo}`,
   email: SITE.email,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    email: SITE.email,
+    url: `${SITE.url}/`,
+    availableLanguage: ['English'],
+  },
   description:
     'Design, full-stack development, and SEO & AEO agency building websites, web apps, and business software.',
   sameAs: SOCIAL_LINKS.map((link) => link.href),
