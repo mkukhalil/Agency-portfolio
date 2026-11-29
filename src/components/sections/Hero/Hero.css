@@ -119,17 +119,12 @@
   letter-spacing: inherit;
 }
 
-.hero__availability {
+.hero__daylight {
   display: inline-flex;
   align-items: center;
   justify-self: start;
   gap: 0.5rem;
   white-space: nowrap;
-}
-
-.hero__time,
-.hero__location {
-  opacity: 0.95;
 }
 
 .hero__statusIcon {
@@ -252,7 +247,7 @@
     white-space: normal;
   }
 
-  .hero__availability {
+  .hero__daylight {
     grid-column: 1 / 2;
     grid-row: 2 / 3;
     justify-self: start;

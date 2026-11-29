@@ -191,6 +191,6 @@ Current performance rules:
 - Project preview images use `.webp` assets with explicit `width`, `height`, `loading="lazy"`, and `decoding="async"`.
 - Legal pages are route-level lazy chunks because they are not needed on the homepage.
 - Lenis is dynamically imported after the homepage has mounted and is skipped for reduced-motion users and legal pages.
-- The sleep Lottie package is dynamically imported only when the Pakistan availability state is night.
+- The sleep Lottie package is dynamically imported only when it is night in the visitor's local time.
 - Cloudflare Pages cache/security headers live in `public/_headers`.
 - Vite vendor chunks are split for React, Framer Motion, icons, Lenis, and Lottie to improve browser caching and avoid one oversized bundle.

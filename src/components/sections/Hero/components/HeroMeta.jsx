@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { usePakistanTime } from '../../../../hooks/usePakistanTime';
 
 const DotLottieReact = lazy(() =>
   import('@lottiefiles/dotlottie-react').then((module) => ({
@@ -8,22 +7,12 @@ const DotLottieReact = lazy(() =>
   }))
 );
 
-const PAKISTAN_TIMEZONE = 'Asia/Karachi';
 const NIGHT_START_HOUR = 22;
 const NIGHT_END_HOUR = 5;
 
-const getPakistanHour = () => {
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: PAKISTAN_TIMEZONE,
-    hour: 'numeric',
-    hour12: false,
-  });
-
-  return Number(formatter.format(new Date()));
-};
-
-const isNightInPakistan = () => {
-  const hour = getPakistanHour();
+/** Night in the visitor's own local time. */
+const isNightForVisitor = () => {
+  const hour = new Date().getHours();
   return hour >= NIGHT_START_HOUR || hour < NIGHT_END_HOUR;
 };
 
@@ -45,15 +34,12 @@ const SunIcon = () => (
   </svg>
 );
 
-const AvailabilityIcon = ({ isNight }) => {
+/** Decorative sun or sleeping moon, following the visitor's local day and night. */
+const DaylightIcon = ({ isNight }) => {
   if (isNight) {
     return (
-      <span
-        className="hero__statusIcon hero__statusIcon--night"
-        aria-label="Away at night"
-        title="Away at night"
-      >
-        <Suspense fallback={<span className="hero__sleepIcon" aria-hidden />}>
+      <span className="hero__statusIcon hero__statusIcon--night" aria-hidden="true">
+        <Suspense fallback={<span className="hero__sleepIcon" />}>
           <DotLottieReact
             src="/animations/sleep.lottie"
             loop
@@ -66,24 +52,20 @@ const AvailabilityIcon = ({ isNight }) => {
   }
 
   return (
-    <span
-      className="hero__statusIcon hero__statusIcon--day"
-      aria-label="Available during the day"
-      title="Available during the day"
-    >
+    <span className="hero__statusIcon hero__statusIcon--day" aria-hidden="true">
       <SunIcon />
     </span>
   );
 };
 
 export const HeroMeta = () => {
-  const pakistanTime = usePakistanTime();
-  // Resolved after mount so prerendered markup matches the first client render.
+  // Resolved after mount (the visitor's clock is unknown at build time), so
+  // prerendered markup matches the first client render.
   const [isNight, setIsNight] = useState(false);
 
   useEffect(() => {
     const updateStatus = () => {
-      setIsNight(isNightInPakistan());
+      setIsNight(isNightForVisitor());
     };
 
     updateStatus();
@@ -104,10 +86,8 @@ export const HeroMeta = () => {
     >
       <h1 className="hero__tagline">Web Design, Development &amp; SEO/AEO Agency</h1>
 
-      <div className="hero__availability">
-        <AvailabilityIcon isNight={isNight} />
-        <span className="hero__time">{pakistanTime}</span>
-        <span className="hero__location">Pakistan</span>
+      <div className="hero__daylight">
+        <DaylightIcon isNight={isNight} />
       </div>
 
       <motion.p
