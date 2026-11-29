@@ -72,6 +72,11 @@ function Write-Log([string] $Message) {
   NUKT_ALERT_URL (https://<worker>/alert) and NUKT_ALERT_TOKEN (= ALERT_TOKEN).
 #>
 function Send-Alert([string] $Subject, [string] $Message) {
+  # Tests set NUKT_ALERTS_OFF=1 (process scope) so they never email the owner.
+  if ($env:NUKT_ALERTS_OFF -eq '1') {
+    Write-Log "Alert not sent (NUKT_ALERTS_OFF): $Subject"
+    return
+  }
   $url = [Environment]::GetEnvironmentVariable('NUKT_ALERT_URL', 'User')
   $token = [Environment]::GetEnvironmentVariable('NUKT_ALERT_TOKEN', 'User')
   if (-not $url -or -not $token) {

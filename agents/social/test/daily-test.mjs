@@ -20,6 +20,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(HERE, '../worker/test/fixtures');
 const VALIDATOR = join(HERE, '../validate-queue.mjs');
 const BLOG_WEEK = join(HERE, '../blog-week.mjs');
+const HASHTAGS_FILE = join(HERE, '../hashtags.json');
 const fixturePost = (kind) => JSON.parse(readFileSync(join(FIXTURES, `queue/sample-${kind}.json`), 'utf8'));
 
 const steps = [];
@@ -126,11 +127,18 @@ step('scheduler --start-in: first platform 30–40 min from now, second 30–60 
 function makeRepo() {
   const root = mkdtempSync(join(tmpdir(), 'nukt-social-test-'));
   for (const dir of ['agents/social/queue', 'agents/social/images', 'src/content/blog']) mkdirSync(join(root, dir), { recursive: true });
+  copyFileSync(HASHTAGS_FILE, join(root, 'agents/social/hashtags.json'));
   return root;
 }
 
+const HASHTAGS = JSON.parse(readFileSync(HASHTAGS_FILE, 'utf8'));
+const DEFAULT_AUDIENCE = { tip: 'business', checklist: 'business', news: 'tech', question: 'everyone', showcase: 'everyone', myth: 'everyone' };
+
+/** Replaces a text's closing hashtag line with `count` approved tags for the audience. */
+const retag = (text, audience, count) => `${text.replace(/\n+#[^\n]*$/, '')}\n\n${HASHTAGS[audience].slice(0, count).join(' ')}`;
+
 function writeDay(root, date, kinds, seed = 1) {
-  const posts = kinds.map(([kind, type], index) => {
+  const posts = kinds.map(([kind, type, audience], index) => {
     const id = `${date}-${index + 1}`;
     copyFileSync(join(FIXTURES, 'images/sample.png'), join(root, `agents/social/images/${id}.png`));
     const base = { ...fixturePost(kind), id, image: `agents/social/images/${id}.png` };
@@ -142,6 +150,9 @@ function writeDay(root, date, kinds, seed = 1) {
       base.linkedin = base.linkedin.replace(/\s*Full walkthrough: \{link\}/, '');
       base.facebook = base.facebook.replace(/\s*More here: \{link\}/, '');
     }
+    base.audience = audience ?? (base.cta ? 'business' : DEFAULT_AUDIENCE[base.type] ?? 'business');
+    base.linkedin = retag(base.linkedin, base.audience, 3);
+    base.facebook = retag(base.facebook, base.audience, 1);
     return base;
   });
   const { day } = scheduleDay({ date, blog: null, posts }, { now: dayBefore(date), random: seededRandom(seed) });
@@ -282,6 +293,96 @@ step('validator: blog and posts are independent (a bad blog does not fail the po
   assert.equal(blog.ok, false);
   assert.match(blog.output, /words before Sources; needs 800–1,200/);
   assert.ok(posts.ok, posts.output);
+});
+
+// ---- Audiences, hooks and hashtags ----------------------------------------
+
+/** Rewrites post 1 of a written day file. */
+function editPost(root, date, change) {
+  const file = join(root, `agents/social/queue/${date}.json`);
+  const day = JSON.parse(readFileSync(file, 'utf8'));
+  change(day.posts[0]);
+  writeFileSync(file, JSON.stringify(day, null, 2));
+}
+
+step('audience mix: a balanced week passes; a week of only business posts fails', () => {
+  const dates = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
+  const plan = [['tip'], ['tip', 'news'], ['tip'], ['tip', 'question'], ['tip'], ['tip', 'question'], ['tip', 'explainer', 'business']];
+  const balanced = makeRepo();
+  dates.forEach((date, index) => writeDay(balanced, date, [plan[index]], index + 1));
+  const ok = validate(balanced, ['2026-12-11']);
+
+  const lopsided = makeRepo();
+  dates.forEach((date, index) => writeDay(lopsided, date, [['tip']], index + 1));
+  const bad = validate(lopsided, ['2026-12-13']);
+  rmSync(balanced, { recursive: true, force: true });
+  rmSync(lopsided, { recursive: true, force: true });
+
+  assert.ok(ok.ok, ok.output);
+  assert.match(bad.output, /7 of 7 posts for "business"; target 3\.5 ±1/);
+  assert.match(bad.output, /0 of 7 posts for "tech"; target 2\.1 ±1/);
+});
+
+step('audience: required, and CTA posts only for business owners', () => {
+  const root = makeRepo();
+  writeDay(root, '2026-12-02', [['cta']]);
+  editPost(root, '2026-12-02', (post) => {
+    post.audience = 'tech';
+    post.linkedin = retag(post.linkedin, 'tech', 3);
+    post.facebook = retag(post.facebook, 'tech', 1);
+  });
+  const ctaTech = validate(root, ['2026-12-02']);
+  editPost(root, '2026-12-02', (post) => delete post.audience);
+  const missing = validate(root, ['2026-12-02']);
+  rmSync(root, { recursive: true, force: true });
+  assert.match(ctaTech.output, /CTA posts must be business-owner posts/);
+  assert.match(missing.output, /audience must be one of business, tech, everyone/);
+});
+
+step('hashtags: LinkedIn 3–5 and Facebook 1–3, only on the last line, only approved for the audience', () => {
+  const root = makeRepo();
+  const [original] = writeDay(root, '2026-12-02', [['tip']]).posts;
+  const reset = (post) => {
+    post.linkedin = original.linkedin;
+    post.facebook = original.facebook;
+  };
+  const check = (change) => {
+    editPost(root, '2026-12-02', (post) => {
+      reset(post);
+      change(post);
+    });
+    return validate(root, ['2026-12-02']).output;
+  };
+
+  assert.match(check((post) => { post.linkedin = retag(post.linkedin, 'business', 2); }), /linkedin: 2 hashtags; needs 3–5/);
+  assert.match(check((post) => { post.linkedin = retag(post.linkedin, 'business', 6); }), /linkedin: 6 hashtags; needs 3–5/);
+  assert.match(check((post) => { post.facebook = post.facebook.replace(/\n+#[^\n]*$/, ''); }), /facebook: 0 hashtags; needs 1–3/);
+  assert.match(check((post) => { post.facebook = retag(post.facebook, 'business', 4); }), /facebook: 4 hashtags; needs 1–3/);
+  assert.match(check((post) => { post.linkedin = post.linkedin.replace(/#\w+$/, '#Crypto'); }), /not in hashtags\.json for audience "business": #Crypto/);
+  assert.match(check((post) => { post.linkedin = post.linkedin.replace(/#\w+$/, '#TechCareers'); }), /not in hashtags\.json for audience "business": #TechCareers/);
+  assert.match(check((post) => { post.linkedin = `Big news #SEO here\n\n${post.linkedin}`; }), /hashtags must all be on the last line/);
+  assert.match(check((post) => { post.linkedin = `${post.linkedin} #smallbusiness`; }), /repeated hashtag/);
+  const valid = check(() => {});
+  rmSync(root, { recursive: true, force: true });
+  assert.match(valid, /passed/, 'valid again after reset');
+});
+
+step('hook: the first line must be 120 characters or fewer; Facebook still ends with a question', () => {
+  const root = makeRepo();
+  writeDay(root, '2026-12-02', [['tip']]);
+  const hook = (length) => `${'A'.repeat(length - 1)}.`;
+  const original = JSON.parse(readFileSync(join(root, 'agents/social/queue/2026-12-02.json'), 'utf8')).posts[0];
+  editPost(root, '2026-12-02', (post) => { post.linkedin = `${hook(120)}\n${original.linkedin}`; });
+  const atLimit = validate(root, ['2026-12-02']);
+  editPost(root, '2026-12-02', (post) => {
+    post.linkedin = `${hook(121)}\n${original.linkedin}`;
+    post.facebook = original.facebook.replace(/\?(\s*#)/, '.$1');
+  });
+  const over = validate(root, ['2026-12-02']);
+  rmSync(root, { recursive: true, force: true });
+  assert.ok(atLimit.ok, atLimit.output);
+  assert.match(over.output, /linkedin: first line \(hook\) is 121 characters; max 120/);
+  assert.match(over.output, /facebook: must end with a question \(before its hashtags\)/);
 });
 
 let failed = 0;

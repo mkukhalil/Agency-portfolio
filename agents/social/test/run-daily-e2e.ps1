@@ -48,6 +48,7 @@ try {
   cmd /c mklink /J (Join-Path $Tree 'node_modules') (Join-Path $Repo 'node_modules') | Out-Null
   Set-Content -Path (Join-Path $Fake 'claude.cmd') -Value "@node `"$Tree\agents\social\test\fake-claude.mjs`" %*" -Encoding ASCII
   $env:PATH = "$Fake;$env:PATH"
+  $env:NUKT_ALERTS_OFF = "1"  # never email the owner from tests
 
   Write-Output '1. Tuesday 2026-12-08, Monday missed'
   $r = Invoke-Run '2026-12-08' 'ok'
@@ -75,7 +76,7 @@ try {
   Assert-True (-not [string]::IsNullOrEmpty($day.posts[0].schedule.facebook)) 'posts scheduled'
   $log = Get-ChildItem (Join-Path $Tree 'agents/social/logs') -Filter 'daily-*.log' | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content -Raw
   Assert-True ($log -match "Blog problem: Blog post 'e2e-blog-2026-12-14' failed validation") 'blog alert raised'
-  Assert-True ($log -match 'The next weekday run this week will try again|Alert not sent') 'alert path taken'
+  Assert-True ($log -match 'Alert not sent \(NUKT_ALERTS_OFF\): Weekly blog post not published') 'blog alert raised (suppressed in tests)'
   Assert-True ((Get-ChildItem (Join-Path $Tree 'agents/social/logs') -Directory -Filter 'blog-failed-*').Count -ge 1) 'failed blog saved for review'
   Assert-True (-not (git status --porcelain)) 'working tree clean afterwards'
 

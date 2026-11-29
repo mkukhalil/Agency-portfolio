@@ -1,0 +1,45 @@
+{
+  "_note": "Approved hashtags per audience. The daily run picks only from its post's audience list; validate-queue.mjs enforces this (case-insensitive) and the counts: LinkedIn 3-5, Facebook 1-3, at the end of the post. Edit freely; keep them specific.",
+  "business": [
+    "#SmallBusiness",
+    "#SmallBusinessTips",
+    "#SmallBusinessOwner",
+    "#SEO",
+    "#AEO",
+    "#AISearch",
+    "#LocalSEO",
+    "#GoogleBusinessProfile",
+    "#WebDesign",
+    "#WebsiteTips",
+    "#DigitalMarketing",
+    "#Ecommerce",
+    "#BusinessAutomation"
+  ],
+  "tech": [
+    "#TechCareers",
+    "#CareerTips",
+    "#AItools",
+    "#AI",
+    "#GenerativeAI",
+    "#TechNews",
+    "#WebDevelopment",
+    "#SoftwareEngineering",
+    "#LearnToCode",
+    "#FutureOfWork",
+    "#ReactJS",
+    "#Laravel",
+    "#AISearch"
+  ],
+  "everyone": [
+    "#AISearch",
+    "#AI",
+    "#SEO",
+    "#WebDesign",
+    "#WebDevelopment",
+    "#DigitalMarketing",
+    "#TechNews",
+    "#SmallBusiness",
+    "#BehindTheScenes",
+    "#MythBusting"
+  ]
+}

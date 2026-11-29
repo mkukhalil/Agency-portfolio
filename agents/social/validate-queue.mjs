@@ -22,7 +22,11 @@ const ROOT = resolve(option('--root') ?? join(dirname(fileURLToPath(import.meta.
 const QUEUE = join(ROOT, 'agents/social/queue');
 const BLOG = join(ROOT, 'src/content/blog');
 
-const TYPES = ['tip', 'myth', 'news', 'checklist', 'showcase', 'question', 'blog'];
+const TYPES = ['tip', 'checklist', 'myth', 'explainer', 'news', 'question', 'showcase', 'behind-the-scenes', 'blog'];
+const AUDIENCES = ['business', 'tech', 'everyone'];
+const AUDIENCE_TARGETS = { business: 0.5, tech: 0.3, everyone: 0.2 }; // share of posts in any rolling 7 days, ±1 post
+const HASHTAG_LIMITS = { linkedin: [3, 5], facebook: [1, 3] };
+const HOOK_MAX = 120; // first line, visible before "see more"
 const WEEKEND_TYPES = ['tip', 'question', 'checklist'];
 const BANNED = ['seamless', 'cutting-edge', 'cutting edge', 'elevate', 'unlock', 'game-changer', 'game changer', 'delve', 'revolutionize', "in today's fast-paced", 'supercharge'];
 const BAIT = [/comment\s+["“']?(yes|below|if|a\b)/i, /tag\s+(a|your)\s+friend/i, /\b(like|share)\s+if\b/i, /type\s+["“']?\w+["”']?\s+(below|in the comments)/i, /\bsmash\b/i];
@@ -32,6 +36,9 @@ const MAX_POSTS_PER_DAY = 2;
 const LINKEDIN_MAX = 1200;
 const FACEBOOK_MAX = 700;
 const UTM_ALLOWANCE = 70; // the Worker appends ?utm_source=…&utm_medium=social&utm_campaign=YYYY-MM-DD
+
+const HASHTAGS = JSON.parse(readFileSync(join(ROOT, 'agents/social/hashtags.json'), 'utf8'));
+const approvedFor = (audience) => new Set((HASHTAGS[audience] ?? []).map((tag) => tag.toLowerCase()));
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -93,10 +100,46 @@ function checkSchedule(where, date, post) {
   return minutes;
 }
 
+const lines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
+const HASHTAG = /#[A-Za-z0-9_]+/g;
+
+/**
+ * Hook, hashtags and closing question for one platform's text:
+ * - the first line is a hook of at most HOOK_MAX characters;
+ * - hashtags sit only on the last line, which holds nothing else, within the
+ *   platform's limits, all from hashtags.json for the post's audience;
+ * - Facebook ends (before the hashtag line) with a question.
+ */
+function checkEngagement(where, platform, text, audience) {
+  const textLines = lines(text);
+  if (!textLines.length) return;
+
+  const hook = textLines[0];
+  if (hook.length > HOOK_MAX) fail(where, `first line (hook) is ${hook.length} characters; max ${HOOK_MAX}`);
+
+  const last = textLines[textLines.length - 1];
+  const tagLine = last.replace(HASHTAG, '').trim() === '' ? last : null;
+  const tags = tagLine ? tagLine.match(HASHTAG) : [];
+  const elsewhere = textLines.slice(0, tagLine ? -1 : undefined).join(' ').match(HASHTAG) ?? [];
+
+  const [min, max] = HASHTAG_LIMITS[platform];
+  if (elsewhere.length) fail(where, `hashtags must all be on the last line (found ${elsewhere.join(' ')} earlier)`);
+  if (tags.length < min || tags.length > max) fail(where, `${tags.length} hashtags; needs ${min}–${max} on the last line`);
+  if (new Set(tags.map((tag) => tag.toLowerCase())).size !== tags.length) fail(where, 'repeated hashtag');
+  const approved = approvedFor(audience);
+  const unapproved = tags.filter((tag) => !approved.has(tag.toLowerCase()));
+  if (unapproved.length) fail(where, `hashtags not in hashtags.json for audience "${audience}": ${unapproved.join(' ')}`);
+
+  const closing = tagLine ? textLines[textLines.length - 2] ?? '' : last;
+  if (platform === 'facebook' && !closing.endsWith('?')) fail(where, 'must end with a question (before its hashtags)');
+}
+
 function checkPost(where, date, post, index) {
   if (post.id !== `${date}-${index + 1}`) fail(where, `id must be ${date}-${index + 1}`);
   if (!TYPES.includes(post.type)) fail(where, `type must be one of ${TYPES.join(', ')}`);
   if (typeof post.cta !== 'boolean') fail(where, 'cta must be true or false');
+  if (!AUDIENCES.includes(post.audience)) fail(where, `audience must be one of ${AUDIENCES.join(', ')}`);
+  if (post.cta && post.audience !== 'business') fail(where, 'CTA posts must be business-owner posts (audience "business")');
 
   const { linkedin = '', facebook = '' } = post;
   const linkLength = post.link ? post.link.length + UTM_ALLOWANCE : 0;
@@ -105,9 +148,7 @@ function checkPost(where, date, post, index) {
   if (linkedin.replace('{link}', '').length + linkLength > LINKEDIN_MAX) fail(where, `linkedin over ${LINKEDIN_MAX} characters with its link`);
   if (facebook.replace('{link}', '').length + linkLength > FACEBOOK_MAX) fail(where, `facebook over ${FACEBOOK_MAX} characters with its link`);
   if (facebook.length >= linkedin.length) fail(where, 'facebook version should be shorter than linkedin');
-  if ((linkedin.match(/#\w+/g) ?? []).length > 3) fail(where, 'linkedin has more than 3 hashtags');
-  if (/#\w+/.test(facebook)) fail(where, 'facebook version should not use hashtags');
-  if (!facebook.trim().endsWith('?')) fail(where, 'facebook version must end with a question');
+  for (const platform of ['linkedin', 'facebook']) checkEngagement(`${where} ${platform}`, platform, post[platform] ?? '', post.audience);
   checkCopy(`${where} linkedin`, linkedin);
   checkCopy(`${where} facebook`, facebook);
   checkLink(where, post);
@@ -205,6 +246,17 @@ function checkRolling(date) {
   };
   for (const [rule, limit] of Object.entries(ROLLING_LIMITS)) {
     if (counts[rule] > limit) fail(`rolling 7 days to ${date}`, `${counts[rule]} ${rule} posts; max ${limit}`);
+  }
+
+  // Audience mix: each audience within ±1 post of its target share.
+  // Posts from before audiences were tagged are not counted.
+  const tagged = posts.filter((post) => AUDIENCES.includes(post.audience));
+  for (const [audience, share] of Object.entries(AUDIENCE_TARGETS)) {
+    const actual = tagged.filter((post) => post.audience === audience).length;
+    const target = share * tagged.length;
+    if (Math.abs(actual - target) > 1) {
+      fail(`rolling 7 days to ${date}`, `${actual} of ${tagged.length} posts for "${audience}"; target ${target.toFixed(1)} ±1`);
+    }
   }
 }
 

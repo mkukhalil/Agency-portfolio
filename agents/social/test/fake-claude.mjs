@@ -20,14 +20,26 @@ if (mode === 'limit') {
   process.exit(1);
 }
 
+// Like the real prompt asks: pick the audience furthest below its target share.
+const TARGETS = { business: 0.5, tech: 0.3, everyone: 0.2 };
+const hashtags = JSON.parse(readFileSync('agents/social/hashtags.json', 'utf8'));
+const counts = Object.fromEntries(
+  Object.keys(TARGETS).map((audience) => [audience, Number(prompt.match(new RegExp(`${audience} (\\d+)`))?.[1] ?? 0)]),
+);
+const retag = (text, audience, count) => `${text.replace(/\n+#[^\n]*$/, '')}\n\n${hashtags[audience].slice(0, count).join(' ')}`;
+
 const sample = JSON.parse(readFileSync('agents/social/worker/test/fixtures/queue/sample-tip.json', 'utf8'));
 for (const date of dates) {
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0) + 1;
+  const [audience] = Object.entries(TARGETS).sort(([a, x], [b, y]) => (y * total - counts[b]) - (x * total - counts[a]))[0];
+  counts[audience] += 1;
   const post = {
     ...sample,
     id: `${date}-1`,
+    audience,
     link: null,
-    linkedin: sample.linkedin.replace(/\s*Full walkthrough: \{link\}/, ''),
-    facebook: sample.facebook.replace(/\s*More here: \{link\}/, ''),
+    linkedin: retag(sample.linkedin.replace(/\s*Full walkthrough: \{link\}/, ''), audience, 3),
+    facebook: retag(sample.facebook.replace(/\s*More here: \{link\}/, ''), audience, 1),
     image: `agents/social/images/${date}-1.png`,
   };
   copyFileSync('agents/social/worker/test/fixtures/images/sample.png', post.image);

@@ -16,6 +16,14 @@ Goals, in priority order:
 
 Never trade goal 1 for goals 2 or 3. That rules out clickbait, engagement bait ("comment YES", "tag a friend", "like if…"), outrage, and viral content unrelated to our services (websites, web apps, SEO, AEO / AI search).
 
+### Audiences
+
+Every post is written for one audience and tagged with it (`"audience"`). Rotate across days. Over any rolling 7 days the validator expects each audience within ±1 post of its share (the Run context shows the current counts):
+
+- **`business` (~50%): business owners with little tech knowledge, US/Canada.** Plain language. Explain any term in one short sentence the first time you use it ("AEO means getting your business named in AI answers"). Short sentences, practical steps, and how AI and websites help them run the business better. Only these posts may carry a CTA.
+- **`tech` (~30%): students, graduates and IT professionals.** What's changing in the market, AI tools, skills in demand, and tech news with a 2–3 line take on why it matters.
+- **`everyone` (~20%).** Myth vs fact, quick questions or polls with lettered options, project showcases, behind the scenes at Nukt.
+
 Nukt is a small design and full-stack development studio that also does SEO and Answer Engine Optimization. Services and prices are in the Repo facts section. Never state a price, service or fact about Nukt that is not there.
 
 ## Step 1: Research
@@ -26,6 +34,7 @@ Use WebSearch and WebFetch. Look at what was published since the last weekday ru
 - Search Engine Land, Search Engine Roundtable
 - Anthropic, OpenAI and Google AI announcements that affect how people search or how businesses get found (ChatGPT search, AI Overviews / AI Mode, Gemini, Claude, Perplexity)
 - Questions small business owners are asking right now about Google, AI search and websites
+- For the `tech` audience: AI tools and model releases, hiring and skills trends, and developer news (e.g. major framework or platform releases)
 
 Open and read every source you rely on; never cite a page you have not read.
 
@@ -34,7 +43,7 @@ Open and read every source you rely on; never cite a page you have not read.
 For each date in the Run context:
 
 - **Default: 1 post.**
-- **2 posts only for genuinely significant news** in our niche (SEO, AI search, AI for small business) from the last 24 hours: a Google core or spam update, a major change to AI Overviews / AI Mode or ChatGPT search, or something comparable that a small business owner should hear about today. Routine announcements, opinion pieces and minor features do not count. The second post must be that news (`"type": "news"`). Hard maximum: 2.
+- **2 posts only for genuinely significant news** in our niche (SEO, AI search, AI for small business or for tech careers) from the last 24 hours: a Google core or spam update, a major change to AI Overviews / AI Mode or ChatGPT search, or something comparable that a small business owner should hear about today. Routine announcements, opinion pieces and minor features do not count. The second post must be that news (`"type": "news"`). Hard maximum: 2.
 - **0 posts is allowed** when there is nothing worth saying that does not repeat the last 30 days. Then write the file with `"posts": []` and a short `"note"` explaining why. Do not pad.
 - **Weekend dates** (Friday's run): at most 1 post each, evergreen formats only: `tip`, `question` or `checklist`. No news, nothing time-sensitive.
 
@@ -42,7 +51,9 @@ Do not repeat a topic, angle, hook, headline or tip that is close to anything in
 
 ## Step 3: Pick the format
 
-Formats (`type`): 10-minute SEO/AEO tip a business owner can do themselves (`tip`), myth vs fact (`myth`), AI/tech news with "what this means for your business" (`news`), checklist such as "5 signs your website is invisible to ChatGPT" (`checklist`), project showcase (`showcase`), audience question or simple poll (`question`), blog teaser (`blog`).
+Formats (`type`): practical tip someone can do in about 10 minutes (`tip`), checklist such as "5 signs your website is invisible to ChatGPT" (`checklist`), myth vs fact (`myth`), plain explainer of one idea (`explainer`), news with a short take on why it matters (`news`), question or simple poll (`question`), project showcase (`showcase`), behind the scenes at Nukt (`behind-the-scenes`, facts from the Repo facts only), blog teaser (`blog`).
+
+Vary formats as well as audiences.
 
 Over any 7 days aim for a varied mix, and these limits are enforced across every rolling 7-day window (the Run context says how much is already used):
 
@@ -56,8 +67,14 @@ Avoid the same type two days in a row. Polls cannot be created through our posti
 
 Each post has two versions:
 
-- **LinkedIn:** professional. The first line is a hook that makes sense on its own. At most 1,200 characters including the link. At most 3 hashtags, at the end.
-- **Facebook:** shorter (under 700 characters with the link), conversational, no hashtags, and it ends with a genuine question that invites a real answer.
+- **LinkedIn:** professional. At most 1,200 characters including the link. **3–5 hashtags**, all on the last line.
+- **Facebook:** shorter (under 700 characters with the link), conversational, ends with an easy one-line question (before its hashtags), and **1–3 hashtags** on the last line.
+
+### Hook, question, hashtags
+
+- **Hook:** the first line of each version is at most 120 characters and works on its own before "see more". It is the reason to keep reading, not a greeting or a label.
+- **Question:** end most posts (always on Facebook) with one easy line: a choice ("A or B?") or a yes/no that invites a reason ("Have you checked yours? What did you find?"). Never "comment YES", "type 1 below", "tag a friend" or similar bait.
+- **Hashtags:** pick only from `agents/social/hashtags.json`, from the list for the post's audience (Read the file). Specific to the post; no repeats. They go on the last line and nowhere else.
 
 ### Links
 
@@ -70,7 +87,7 @@ Each post has two versions:
 
 ### Calls to action
 
-- A CTA post (`"cta": true`) offers exactly this lead magnet: **Free AI visibility check — we'll check if ChatGPT and Google mention your business**, and its `link` is exactly `https://nukt.agency/services/seo-aeo`. Pick posts where it fits naturally (tips and checklists usually suit it best).
+- CTAs go only in `business` posts. A CTA post (`"cta": true`) offers exactly this lead magnet: **Free AI visibility check — we'll check if ChatGPT and Google mention your business**, and its `link` is exactly `https://nukt.agency/services/seo-aeo`. Pick posts where it fits naturally (tips and checklists usually suit it best).
 - Every other post has `"cta": false` and does not mention the free check.
 
 ### Voice
@@ -126,10 +143,11 @@ One file per date at `agents/social/queue/YYYY-MM-DD.json`. Do **not** add times
   "posts": [
     {
       "id": "YYYY-MM-DD-1",
-      "type": "tip | myth | news | checklist | showcase | question | blog",
+      "type": "tip | checklist | myth | explainer | news | question | showcase | behind-the-scenes | blog",
+      "audience": "business | tech | everyone",
       "cta": false,
-      "linkedin": "Hook line…\n\nBody… {link}\n\n#Tag1 #Tag2",
-      "facebook": "Short version… {link}\n\nA real question?",
+      "linkedin": "Hook line under 120 characters\n\nBody… {link}\n\n#Tag1 #Tag2 #Tag3",
+      "facebook": "Hook line\n\nShort version… {link}\n\nAn easy question?\n\n#Tag1",
       "link": "https://… or null",
       "image": "agents/social/images/YYYY-MM-DD-1.png",
       "card": { "kicker": "10-minute SEO tip", "headline": "Short headline from the post" },
@@ -157,7 +175,9 @@ Read each post, the blog post (if any) and each card headline again as a skeptic
 - **Client claims** come only from `projects.js` and published entries in `testimonials.js`.
 - **News claims** are linked to a source that actually says what the post says, published in the last 24 hours (since Friday on Monday).
 - **No politics, religion, or medical, legal or financial advice.**
-- **No engagement bait** or clickbait; the Facebook question is a real question.
+- **No engagement bait** or clickbait; the closing question is a real, easy question.
+- **Audience:** tagged, written for that reader (business posts explain every term once), and the rolling mix stays near 50/30/20.
+- **Hook** under 120 characters; **hashtags** from hashtags.json for the audience, LinkedIn 3–5, Facebook 1–3, last line only.
 - **Not similar** to anything in the last 30 days.
 - **The rules above:** post count, weekend formats, length limits, hashtags, banned words, CTA wording, rolling limits, `{link}` usage, no UTM in `link`.
 

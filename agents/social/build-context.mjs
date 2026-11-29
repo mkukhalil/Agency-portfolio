@@ -27,7 +27,7 @@ const readDay = (date) => {
 };
 
 const postLine = (date, post) =>
-  `- ${date} [${post.type}${post.cta ? ', CTA' : ''}] ${post.card?.headline ?? ''} | ${post.linkedin.split('\n')[0]}`;
+  `- ${date} [${post.audience ?? 'untagged'}, ${post.type}${post.cta ? ', CTA' : ''}] ${post.card?.headline ?? ''} | ${post.linkedin.split('\n')[0]}`;
 
 const last = (days) => Array.from({ length: days }, (_, index) => addDays(today, index - days)).filter((date) => readDay(date));
 
@@ -38,6 +38,9 @@ const used = {
   showcase: rollingPosts.filter((post) => post.type === 'showcase').length,
   blog: rollingPosts.filter((post) => post.type === 'blog').length,
 };
+const audiences = ['business', 'tech', 'everyone'].map(
+  (audience) => `${audience} ${rollingPosts.filter((post) => post.audience === audience).length}`,
+);
 
 const blogPosts = readdirSync(BLOG)
   .filter((file) => file.endsWith('.md'))
@@ -67,6 +70,10 @@ ${dateLines.join('\n')}
 ### Rolling 7-day mix (limits apply to every 7-day window)
 
 Already used in the 6 days before today: ${used.cta} of 2 CTA posts, ${used.showcase} of 1 project showcase, ${used.blog} of 1 blog teaser.
+
+Audiences in those 6 days (target about 50% business, 30% tech, 20% everyone, ±1 post): ${audiences.join(', ')}. Pick today's audience to keep the mix on target.
+
+Approved hashtags: agents/social/hashtags.json (Read it; use only the list for the post's audience).
 
 ### Posts from the last 30 days
 ${recentPosts.length ? recentPosts.join('\n') : '(none)'}
