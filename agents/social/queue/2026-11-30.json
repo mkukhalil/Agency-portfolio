@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-30",
+  "posts": [
+    {
+      "id": "2026-11-30-1",
+      "type": "explainer",
+      "audience": "business",
+      "cta": false,
+      "linkedin": "Google says your site has 404 errors. Not all of them need fixing.\n\nA 404 is the \"page not found\" error. You'll see them in Search Console, Google's free report on your site.\n\nGoogle's guidance says 404s are a normal part of the web. They don't trigger a penalty or hurt your overall ranking.\n\nThe ones worth your time:\n\n1. A page deleted by mistake. Put it back.\n2. A page that moved. Add a 301 redirect, a permanent \"this page lives here now\" note.\n3. Broken links on your own site, or dead pages in your sitemap (the page list you give Google).\n\nWhat not to do:\n- Don't redirect every dead page to your home page. Google treats that as a \"soft 404\".\n- Don't block old pages in robots.txt, the file that tells search engines where not to go. Google needs to visit them to see they're gone.\n\nStrange URLs you've never heard of? Usually safe to ignore.\n\nGoogle's guide: {link}\n\nWhich do you have more of: pages that moved, or pages that are gone for good?\n\n#SEO #WebsiteTips #SmallBusiness",
+      "facebook": "Those 404 errors in your Google report? Many are fine to leave alone.\n\nA 404 is a \"page not found\" error. Google says they're a normal part of the web and don't hurt your site's overall ranking.\n\nFix the ones that matter: pages you deleted by mistake, pages that moved (redirect them to the new page), and broken links on your own site. And don't redirect every dead page to your home page. Google doesn't count that as a fix.\n\nGoogle's guide: {link}\n\nDo you know how many 404s your site has right now?\n\n#SEO #WebsiteTips",
+      "link": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+      "image": "agents/social/images/2026-11-30-1.png",
+      "card": {
+        "kicker": "Quick explainer",
+        "headline": "Not every 404 error needs fixing"
+      },
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+        "https://support.google.com/webmasters/answer/7440203"
+      ],
+      "schedule": {
+        "facebook": "2026-11-30T21:11:00.000Z",
+        "linkedin": "2026-11-30T21:54:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Mon, Nov 30, 4:11 PM ET",
+        "linkedin": "Mon, Nov 30, 4:54 PM ET"
+      }
+    }
+  ]
+}
