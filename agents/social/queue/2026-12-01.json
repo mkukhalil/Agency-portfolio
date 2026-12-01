@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-01",
+  "posts": [
+    {
+      "id": "2026-12-01-1",
+      "type": "tip",
+      "audience": "tech",
+      "cta": false,
+      "linkedin": "Open your React app with JavaScript turned off. That blank page may be what AI crawlers see.\n\nVercel studied AI crawler traffic in late 2024 and found none of the major AI crawlers rendered JavaScript, including GPTBot, ClaudeBot and PerplexityBot. They fetched JS files but didn't run them. Gemini and AppleBot were the exceptions.\n\nGoogle does render JavaScript, but its docs still recommend server-side rendering or prerendering, partly because not all bots can run JS.\n\nA 10-minute check:\n1. Disable JavaScript in DevTools, or curl the page URL.\n2. Search the raw HTML for your main heading and a line of body text.\n3. Confirm the title, meta description and nav links are there.\n\nOnly an empty root div? Look at SSR, static generation or prerendering for the pages that matter. Chat widgets and counters can stay client-side.\n\nVercel's study: {link}\n\nHave you run this check on a project you shipped?\n\n#WebDevelopment #ReactJS #AISearch #SoftwareEngineering",
+      "facebook": "Turn off JavaScript and reload your React site. Blank page? AI crawlers may see the same.\n\nA 2024 Vercel study found the major AI crawlers, including ChatGPT's and Claude's, fetched JavaScript but didn't run it. Gemini and AppleBot were exceptions. Google renders JS but still recommends server-side rendering.\n\nQuick check: view the page source and search for your main heading. Missing? It only exists after JS runs.\n\nVercel's study: {link}\n\nSSR or a static build: which do you use for content pages?\n\n#WebDevelopment #ReactJS",
+      "link": "https://vercel.com/blog/the-rise-of-the-ai-crawler",
+      "image": "agents/social/images/2026-12-01-1.png",
+      "card": {
+        "kicker": "10-minute dev tip",
+        "headline": "Blank without JavaScript? AI crawlers may see that"
+      },
+      "sources": [
+        "https://vercel.com/blog/the-rise-of-the-ai-crawler",
+        "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics"
+      ],
+      "schedule": {
+        "facebook": "2026-12-01T15:17:00.000Z",
+        "linkedin": "2026-12-01T14:42:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Tue, Dec 1, 10:17 AM ET",
+        "linkedin": "Tue, Dec 1, 9:42 AM ET"
+      }
+    }
+  ]
+}
