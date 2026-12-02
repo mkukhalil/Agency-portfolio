@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "posts": [
+    {
+      "id": "2026-12-02-1",
+      "type": "myth",
+      "audience": "everyone",
+      "cta": false,
+      "linkedin": "Myth: Google punishes any content written with AI.\n\nFact: Google says it judges content by quality, not by how it was made. Its published guidance says appropriate use of AI or automation isn't against its guidelines.\n\nWhere the line actually sits: using AI, or any automation, mainly to manipulate rankings breaks its spam policies. Think piles of thin pages produced only to catch searches, with nothing useful in them.\n\nAI also earns no special boost. A page still has to be helpful and original, and show real experience and expertise.\n\nWhat that means in practice:\n- Use AI to outline or draft, then add what only you know: real examples, your process, your local details.\n- Have a person check every fact before it goes live.\n- Don't mass-produce near-identical pages for every keyword.\n- Add a note about AI use where readers would reasonably wonder how something was made.\n\nGoogle's guidance: {link}\n\nDo you use AI to help write your website content, or keep it fully human?\n\n#MythBusting #SEO #AI #DigitalMarketing",
+      "facebook": "Myth: Google punishes anything written with AI.\n\nFact: Google says it cares about quality, not how content was made. What breaks its rules is using AI to churn out pages mainly to game rankings.\n\nAI gives no bonus either. The page still has to be genuinely helpful. So draft with AI if you like, then add your own examples and check every fact.\n\nGoogle's guidance: {link}\n\nDo you use AI for your website content, or write it all yourself?\n\n#MythBusting #SEO",
+      "link": "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content",
+      "image": "agents/social/images/2026-12-02-1.png",
+      "card": {
+        "kicker": "Myth vs fact",
+        "headline": "Does Google punish AI-written content?"
+      },
+      "sources": [
+        "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content"
+      ],
+      "schedule": {
+        "facebook": "2026-12-02T19:03:00.000Z",
+        "linkedin": "2026-12-02T19:53:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Wed, Dec 2, 2:03 PM ET",
+        "linkedin": "Wed, Dec 2, 2:53 PM ET"
+      }
+    }
+  ]
+}
