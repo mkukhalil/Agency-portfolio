@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-03",
+  "note": "No significant SEO or AI search news in the last 24 hours. The December 2026 core update was announced on Nov 24 and has not started rolling out, so today has one evergreen post.",
+  "posts": [
+    {
+      "id": "2026-12-03-1",
+      "type": "checklist",
+      "audience": "business",
+      "cta": true,
+      "linkedin": "Holiday hours wrong on Google? A customer drives over and finds the door locked.\n\nYour Google Business Profile is the box that shows your business on Google Search and Maps. Google says profiles with complete, accurate info are more likely to show up in local results.\n\nHere's a 10-minute check before the holidays:\n\n1. Hours. Add special hours for the days you close early or stay shut.\n2. Address and phone. Make sure they match what's on your website.\n3. Category. Pick the one that says what you actually do.\n4. Reviews. Reply to recent ones, good and bad. Google says helpful replies can help you stand out.\n5. Verification. If your profile isn't verified yet, do it. Google says verified businesses are more likely to show up in search.\n\nCurious whether AI answers mention you too? Free AI visibility check: we'll check if ChatGPT and Google mention your business. {link}\n\nWhich of these five did you find out of date?\n\n#SmallBusiness #GoogleBusinessProfile #LocalSEO #SmallBusinessTips",
+      "facebook": "Closing early for the holidays? Tell Google before your customers find a locked door.\n\nA quick 10-minute check on your Google Business Profile (your listing on Google Search and Maps):\n- Add special hours for holiday days\n- Check your address and phone number\n- Reply to recent reviews\n- Make sure the profile is verified\n\nGoogle says complete, accurate profiles are more likely to show up in local results.\n\nFree AI visibility check: we'll check if ChatGPT and Google mention your business. {link}\n\nHave you set your holiday hours yet?\n\n#SmallBusiness #GoogleBusinessProfile",
+      "link": "https://nukt.agency/services/seo-aeo",
+      "image": "agents/social/images/2026-12-03-1.png",
+      "card": {
+        "kicker": "Checklist",
+        "headline": "Check your Google profile before the holidays"
+      },
+      "sources": [
+        "https://support.google.com/business/answer/7091"
+      ],
+      "schedule": {
+        "facebook": "2026-12-03T13:23:00.000Z",
+        "linkedin": "2026-12-03T14:58:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Thu, Dec 3, 8:23 AM ET",
+        "linkedin": "Thu, Dec 3, 9:58 AM ET"
+      }
+    }
+  ]
+}
