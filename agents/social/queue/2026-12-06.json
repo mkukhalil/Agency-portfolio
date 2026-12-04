@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-06",
+  "posts": [
+    {
+      "id": "2026-12-06-1",
+      "type": "question",
+      "audience": "everyone",
+      "cta": false,
+      "linkedin": "Your furnace stops working on a cold Sunday. Where do you look first for someone to fix it?\n\nA) Google Search\nB) Google Maps\nC) An AI assistant like ChatGPT\nD) Ask a friend or neighbor\n\nWe ask because the answer changes where a local business needs to show up, and we're curious how people search for help now.\n\nWhich letter is yours, and has it changed lately?\n\n#AISearch #SEO #SmallBusiness",
+      "facebook": "Your furnace quits on a cold Sunday. Where do you look first?\n\nA) Google Search\nB) Google Maps\nC) ChatGPT or another AI assistant\nD) Ask a friend or neighbor\n\nWhich letter is yours?\n\n#AISearch #SmallBusiness",
+      "link": null,
+      "image": "agents/social/images/2026-12-06-1.png",
+      "card": {
+        "kicker": "Quick question",
+        "headline": "Where do you look first for a local repair?"
+      },
+      "sources": [],
+      "schedule": {
+        "facebook": "2026-12-06T17:06:00.000Z",
+        "linkedin": "2026-12-06T19:04:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Sun, Dec 6, 12:06 PM ET",
+        "linkedin": "Sun, Dec 6, 2:04 PM ET"
+      }
+    }
+  ]
+}

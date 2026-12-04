@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-04",
+  "note": "No major SEO or AI search news in the last 24 hours. The December 2026 core update is still announced but not rolling out, so today has one evergreen post.",
+  "posts": [
+    {
+      "id": "2026-12-04-1",
+      "type": "explainer",
+      "audience": "tech",
+      "cta": false,
+      "linkedin": "Your rate limiter can stop Google from crawling a whole site, through one file: robots.txt.\n\nGoogle corrected its robots.txt docs this week. Crawler behavior hasn't changed; the docs now match it:\n\n- 404 and most 4xx: treated as no file, so no crawl rules.\n- 429 is the exception, handled like a 5xx.\n- 5xx or 429: Google stops crawling for the first 12 hours and keeps retrying. Then it uses the last good copy for up to 30 days. No cached copy, no crawling.\n- DNS failures and timeouts: crawling generally stops until fixed.\n\nTakeaway: keep robots.txt out of WAF challenges and rate limits, serve it as a static file, and return a clean 404 if you have none.\n\nGoogle's spec: {link}\n\nHave you ever checked what status code your robots.txt returns under load?\n\n#WebDevelopment #SoftwareEngineering #TechNews #AISearch",
+      "facebook": "A 429 \"too many requests\" error on robots.txt can pause Google's crawling of your whole site.\n\nGoogle's spec: a 404 on robots.txt means \"no rules\". A 429 or 5xx makes Google stop crawling for the first 12 hours, then fall back to its last good copy. No copy, no crawling.\n\nSo keep robots.txt out of your rate limits and bot challenges. {link}\n\nDo you rate-limit robots.txt on your sites, yes or no?\n\n#WebDevelopment #TechNews",
+      "link": "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
+      "image": "agents/social/images/2026-12-04-1.png",
+      "card": {
+        "kicker": "Developer explainer",
+        "headline": "A 429 on robots.txt can pause Google's crawl"
+      },
+      "sources": [
+        "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
+        "https://www.seroundtable.com/googlebot-interprets-robots-txt-specifications-42670.html"
+      ],
+      "schedule": {
+        "facebook": "2026-12-04T18:27:00.000Z",
+        "linkedin": "2026-12-04T17:57:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Fri, Dec 4, 1:27 PM ET",
+        "linkedin": "Fri, Dec 4, 12:57 PM ET"
+      }
+    }
+  ]
+}
