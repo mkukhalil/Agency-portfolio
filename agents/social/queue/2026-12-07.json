@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "posts": [
+    {
+      "id": "2026-12-07-1",
+      "type": "news",
+      "audience": "business",
+      "cta": false,
+      "linkedin": "Search your business name in Google's AI Mode. You may see something new at the top.\n\nAI Mode is Google's chat-style search: you ask a question and get a written answer instead of a list of links.\n\nOn Friday, Search Engine Roundtable reported that Google rolled out a new card in AI Mode for people who search for a website by name. It looks like the top result in regular Google search: the site, plus links to pages inside it. Sometimes an AI answer shows under it, sometimes not.\n\nWhy it matters: when a customer types your name into AI Mode, Google can now point them straight to your website.\n\nA quick check:\n1. Open AI Mode and type your business name.\n2. See if your website card shows up.\n3. Look at the pages linked under it. Would you want a new customer to land there?\n\nOld or thin pages there are worth fixing.\n\nThe report: {link}\n\nDid your business show up when you tried it?\n\n#SmallBusiness #AISearch #SEO #WebsiteTips",
+      "facebook": "Typed your business name into Google's AI Mode lately? There's something new.\n\nAI Mode is Google's chat-style search. Google just rolled out a card there that shows a website, with links to pages inside it, when someone searches for that site by name.\n\nTry it: type your business name and look at which pages show up under your site. Old or thin pages? Worth a fix.\n\nThe report: {link}\n\nDid your website show up?\n\n#AISearch #SmallBusiness",
+      "link": "https://www.seroundtable.com/google-ai-mode-navigational-site-feature-42688.html",
+      "image": "agents/social/images/2026-12-07-1.png",
+      "card": {
+        "kicker": "AI search news",
+        "headline": "A new website card in Google's AI Mode"
+      },
+      "sources": [
+        "https://www.seroundtable.com/google-ai-mode-navigational-site-feature-42688.html"
+      ],
+      "schedule": {
+        "facebook": "2026-12-07T17:21:00.000Z",
+        "linkedin": "2026-12-07T17:51:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Mon, Dec 7, 12:21 PM ET",
+        "linkedin": "Mon, Dec 7, 12:51 PM ET"
+      }
+    }
+  ]
+}
