@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-08",
+  "posts": [
+    {
+      "id": "2026-12-08-1",
+      "type": "tip",
+      "audience": "tech",
+      "cta": false,
+      "linkedin": "If your sitemap's lastmod has a time but no time zone, Google treats that date as invalid.\n\nGoogle spelled this out in its sitemap docs on December 7, when it moved still-relevant guidance from its 2006 blog posts into the main documentation.\n\nA 10-minute check for the next site you ship:\n\n1. Open /sitemap.xml and look at the lastmod values.\n2. A plain date like 2026-02-21 is fine. A date with a time, like 2026-02-21T18:00:15, also needs an offset such as +00:00.\n3. Find the code that writes the date and make sure the offset is always there.\n4. Only change lastmod when the page really changes. Google says it uses the value when it's consistently and verifiably accurate.\n5. Don't spend time tuning priority or changefreq. Google ignores both.\n\nIt's a small detail that slips past code review because nothing looks broken. Google's guide: {link}\n\nDo you generate sitemaps with a framework plugin or your own script?\n\n#WebDevelopment #SoftwareEngineering #LearnToCode",
+      "facebook": "Your sitemap might be giving Google dates it can't use.\n\nGoogle's sitemap docs now spell it out: if lastmod includes a time, it needs a time zone offset like +00:00. Without one, Google treats the date as invalid. A plain date like 2026-02-21 is fine.\n\nOpen /sitemap.xml on a site you built and take a look. It takes two minutes. Google's guide: {link}\n\nDo you write sitemaps by hand or let a plugin do it?\n\n#WebDevelopment #SoftwareEngineering",
+      "link": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "image": "agents/social/images/2026-12-08-1.png",
+      "card": {
+        "kicker": "10-minute dev tip",
+        "headline": "Your sitemap dates need a time zone"
+      },
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+        "https://developers.google.com/search/updates",
+        "https://www.seroundtable.com/google-updates-seo-docs-42696.html"
+      ],
+      "schedule": {
+        "facebook": "2026-12-08T15:16:00.000Z",
+        "linkedin": "2026-12-08T17:04:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Tue, Dec 8, 10:16 AM ET",
+        "linkedin": "Tue, Dec 8, 12:04 PM ET"
+      }
+    }
+  ]
+}
