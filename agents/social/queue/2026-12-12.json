@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-12",
+  "posts": [
+    {
+      "id": "2026-12-12-1",
+      "type": "checklist",
+      "audience": "tech",
+      "cta": false,
+      "linkedin": "The launch-day bugs that hurt a client's website most are the ones you can't see in your browser.\n\nThe site looks right, so it ships. Here are five things to check before you hand over a small business site:\n\n1. A leftover noindex tag from staging. One line in the head can keep the whole site out of Google.\n2. Your 404 page returns a 200 status. It looks like an error page to people, but not to crawlers. Google calls these soft 404s.\n3. Every page has its own title tag, not the framework's default title on every route.\n4. The contact form actually delivers. Send a real test message and confirm it reaches the client's inbox, not yours.\n5. One version of the domain. http should redirect to https, and www and non-www should land on the same place.\n\nNone of these take long to check. Missing any of them can cost a client leads for weeks before anyone notices.\n\nWhich one has caught you before?\n\n#WebDevelopment #SoftwareEngineering #LearnToCode #CareerTips",
+      "facebook": "Your new website looks perfect in the browser. That doesn't mean it's ready.\n\nFive quick launch checks:\n1. No leftover noindex tag from staging\n2. The 404 page returns a real 404 status\n3. Each page has its own title\n4. The contact form reaches the right inbox\n5. http, https, www and non-www all end up at one address\n\nWhich one would you have missed?\n\n#WebDevelopment #LearnToCode",
+      "link": null,
+      "image": "agents/social/images/2026-12-12-1.png",
+      "card": {
+        "kicker": "Launch checklist",
+        "headline": "5 launch bugs you can't see in your browser"
+      },
+      "sources": [],
+      "schedule": {
+        "facebook": "2026-12-12T19:31:00.000Z",
+        "linkedin": "2026-12-12T21:24:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Sat, Dec 12, 2:31 PM ET",
+        "linkedin": "Sat, Dec 12, 4:24 PM ET"
+      }
+    }
+  ]
+}

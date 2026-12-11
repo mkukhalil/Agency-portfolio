@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-13",
+  "posts": [
+    {
+      "id": "2026-12-13-1",
+      "type": "question",
+      "audience": "everyone",
+      "cta": false,
+      "linkedin": "You find a local business online you've never heard of. What makes you trust it enough to call?\n\nA) Recent reviews on Google\nB) A clear, up-to-date website\nC) Real photos of the team and their work\nD) A friend says they're good\n\nWe build websites, so we're curious how much weight people really give the site itself compared with everything around it.\n\nWhich one decides it for you: A, B, C or D?\n\n#SmallBusiness #WebDesign #DigitalMarketing",
+      "facebook": "You find a local business you've never heard of. What makes you trust it enough to call?\n\nA) Recent Google reviews\nB) A clear, up-to-date website\nC) Real photos of the team and their work\nD) A friend says they're good\n\nWhich one decides it for you: A, B, C or D?\n\n#SmallBusiness #WebDesign",
+      "link": null,
+      "image": "agents/social/images/2026-12-13-1.png",
+      "card": {
+        "kicker": "Quick question",
+        "headline": "What makes you trust a business you just found?"
+      },
+      "sources": [],
+      "schedule": {
+        "facebook": "2026-12-13T21:16:00.000Z",
+        "linkedin": "2026-12-13T20:01:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Sun, Dec 13, 4:16 PM ET",
+        "linkedin": "Sun, Dec 13, 3:01 PM ET"
+      }
+    }
+  ]
+}

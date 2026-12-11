@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-11",
+  "posts": [
+    {
+      "id": "2026-12-11-1",
+      "type": "news",
+      "audience": "business",
+      "cta": false,
+      "linkedin": "Google just updated the guide its human reviewers use to judge search results. One new part is about old content.\n\nOn December 10, Google published new Search Quality Rater Guidelines. Raters are people who review results so Google can test its ranking systems. Their scores don't change your ranking directly, but the guide shows what Google is aiming for.\n\nGoogle called it a minor update. One addition: guidance on outdated content. Per Search Engine Roundtable, old content can still rate well when it is clearly presented as past information.\n\nThe lesson for a business site: make it obvious what is current. Usually that means last year's prices or a special that ended in spring.\n\nA 15-minute check:\n- Read your five most visited pages like a new customer.\n- Fix or remove anything no longer true.\n- If a page is old on purpose, put its date on it.\n\nThe write-up: {link}\n\nWhen did you last read your own services page?\n\n#SmallBusiness #SEO #WebsiteTips #SmallBusinessTips",
+      "facebook": "Google just updated the rulebook its human reviewers use to judge search results.\n\nIt's a minor update and doesn't change rankings directly. One new part covers outdated content: old pages can still rate well when clearly marked as past information.\n\nYour quick fix: look for last year's prices or an expired special still on your site, and read your top pages like a new customer.\n\nDetails: {link}\n\nWhen did you last read your own services page?\n\n#SmallBusiness #WebsiteTips",
+      "link": "https://www.seroundtable.com/google-search-quality-raters-guidelines-updated-42734.html",
+      "image": "agents/social/images/2026-12-11-1.png",
+      "card": {
+        "kicker": "Google search news",
+        "headline": "Google's rater guide now covers outdated content"
+      },
+      "sources": [
+        "https://www.seroundtable.com/google-search-quality-raters-guidelines-updated-42734.html"
+      ],
+      "schedule": {
+        "facebook": "2026-12-11T17:17:00.000Z",
+        "linkedin": "2026-12-11T16:04:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Fri, Dec 11, 12:17 PM ET",
+        "linkedin": "Fri, Dec 11, 11:04 AM ET"
+      }
+    }
+  ]
+}
