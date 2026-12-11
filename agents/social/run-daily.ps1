@@ -4,8 +4,8 @@
   1. Skips (exit 0) when today's queue file is already committed.
   2. Runs `claude -p` with daily-prompt.md and a minimal, path-scoped tool list.
      Claude writes files only; it has no git access. It writes today's file
-     (Friday: also Saturday and Sunday) and, on the first successful run of the
-     ISO week, the weekly blog post.
+     (Friday: also Saturday and Sunday) and, when due (2-3 per week, never on
+     back-to-back days), a blog post.
   3. Guard: the script checks that only allowed content files changed and no
      commit was made. Otherwise it aborts (nothing pushed) and alerts.
   4. The script checks the blog post on its own, then schedules post times,
@@ -175,7 +175,7 @@ $CommandLine = "Get-Content prompt | & `"$(if ($Claude) { $Claude } else { 'clau
 
 function Test-Done { git cat-file -e "HEAD:$TodayFile" 2>$null; return $LASTEXITCODE -eq 0 }
 
-# The blog is due on the first successful run of each ISO week (any weekday).
+# A blog post is due 2-3 times per ISO week on weekdays, never on back-to-back days (blog-week.mjs).
 function Get-BlogStatus { (node agents/social/blog-week.mjs --today $TodayText) -join '' }
 function Get-ContextArgs([bool] $BlogNeeded) {
   $contextArgs = @('agents/social/build-context.mjs', '--today', $TodayText, '--dates', ($Dates -join ','))
@@ -198,8 +198,8 @@ function Set-BlogAside([string[]] $Paths) {
 
 if ($Preview) {
   $BlogStatus = Get-BlogStatus
-  $ContextArgs = Get-ContextArgs ($BlogStatus -eq 'needed')
-  Write-Output "Today: $TodayText ($($Now.DayOfWeek)); dates: $($Dates -join ', '); blog this week: $BlogStatus"
+  $ContextArgs = Get-ContextArgs ($BlogStatus -like 'needed*')
+  Write-Output "Today: $TodayText ($($Now.DayOfWeek)); dates: $($Dates -join ', '); blog: $BlogStatus"
   Write-Output "Already completed: $(Test-Done)"
   (node @ContextArgs | Select-Object -First 16) -join "`n"
   Write-Output "Claude CLI: $(if ($Claude) { $Claude } else { 'NOT FOUND' })"
@@ -228,9 +228,9 @@ if ($LASTEXITCODE -ne 0) { Exit-Run 1 'git pull --ff-only failed (diverged branc
 if (Test-Done) { Exit-Run 0 "Today's run ($TodayText) was completed elsewhere. Skipping." }
 
 $BlogStatus = Get-BlogStatus
-# The weekly blog belongs to weekday runs; a manual weekend run never writes one.
-$BlogNeeded = $BlogStatus -eq 'needed' -and $Now.DayOfWeek -notin @('Saturday', 'Sunday')
-Write-Log "Weekly blog: $BlogStatus"
+# Blog posts belong to weekday runs; a manual weekend run never writes one.
+$BlogNeeded = $BlogStatus -like 'needed*' -and $Now.DayOfWeek -notin @('Saturday', 'Sunday')
+Write-Log "Blog: $BlogStatus"
 $ContextArgs = Get-ContextArgs $BlogNeeded
 $Context = (node @ContextArgs) -join "`n"
 if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Could not build the run context.' -KeepFiles }
@@ -268,7 +268,7 @@ if (-not $BlogNeeded -and $NewBlogs) {
   Set-BlogAside $NewBlogs; $NewBlogs = @()
   $BlogProblem = 'A blog post was written although this week already has one; it was not published.'
 } elseif ($BlogNeeded -and $NewBlogs.Count -eq 0) {
-  $BlogProblem = 'Claude did not write the weekly blog post.'
+  $BlogProblem = 'Claude did not write the blog post that was due today.'
 } elseif ($BlogNeeded -and $NewBlogs.Count -gt 1) {
   Set-BlogAside $NewBlogs; $NewBlogs = @()
   $BlogProblem = 'Claude wrote more than one blog post; none were published.'
@@ -319,8 +319,8 @@ if ($LASTEXITCODE -ne 0) {
 
 $Count = ($DayFiles | ForEach-Object { (Get-Content -Raw $_ | ConvertFrom-Json).posts.Count } | Measure-Object -Sum).Sum
 if ($BlogProblem) {
-  $retry = if ($Now.DayOfWeek -eq 'Friday') { 'This was the last weekday run of the week, so there is no blog post this week.' } else { 'The next weekday run this week will try again.' }
+  $retry = if ($Now.DayOfWeek -eq 'Friday') { 'This was the last weekday run of the week; next week starts fresh.' } else { 'The next weekday run will try again (2-3 articles a week, never on back-to-back days).' }
   Write-Log "Blog problem: $BlogProblem"
-  Send-Alert "Weekly blog post not published ($TodayText)" "$BlogProblem`n`nThe day's social posts were still committed and scheduled ($Count post(s) for $($Dates -join ', ')).`n$retry"
+  Send-Alert "Blog post not published ($TodayText)" "$BlogProblem`n`nThe day's social posts were still committed and scheduled ($Count post(s) for $($Dates -join ', ')).`n$retry"
 }
-Exit-Run 0 "Run $TodayText done: $Count post(s) for $($Dates -join ', ') queued and pushed$(if ($NewBlogs) { ', plus the weekly blog post' })."
+Exit-Run 0 "Run $TodayText done: $Count post(s) for $($Dates -join ', ') queued and pushed$(if ($NewBlogs) { ', plus a blog post' })."

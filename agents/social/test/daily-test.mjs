@@ -254,33 +254,59 @@ step('ISO weeks: Monday–Sunday, including year boundaries', () => {
   assert.equal(isoWeek('2025-12-29'), '2026-W01');
 });
 
-step('missed Monday: the blog is still needed on Tuesday, then done for the rest of the week', () => {
+step('blog cadence: a normal week gives Monday, Wednesday and Friday articles', () => {
   const root = makeRepo();
-  const status = (today) =>
-    execFileSync('node', [BLOG_WEEK, '--today', today, '--root', root], { encoding: 'utf8' }).trim();
-  writeBlog(root, 'last-week', '2026-12-02'); // previous ISO week
-  const tuesdayBefore = status('2026-12-08');
-  writeBlog(root, 'this-week', '2026-12-08'); // written on Tuesday
-  const wednesday = status('2026-12-09');
-  const nextMonday = status('2026-12-14');
+  const status = (today) => execFileSync('node', [BLOG_WEEK, '--today', today, '--root', root], { encoding: 'utf8' }).trim();
+  writeBlog(root, 'last-week', '2026-12-04'); // previous Friday: Monday is still 2 days later
+  const seen = {};
+  for (const date of ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12']) {
+    seen[date] = status(date);
+    if (seen[date].startsWith('needed')) writeBlog(root, `post-${date}`, date);
+  }
   rmSync(root, { recursive: true, force: true });
-  assert.equal(tuesdayBefore, 'needed');
-  assert.equal(wednesday, 'done this-week');
-  assert.equal(nextMonday, 'needed');
+  assert.match(seen['2026-12-07'], /^needed \(1 of 3 this week\)/);
+  assert.match(seen['2026-12-08'], /^done \(post-2026-12-07 is dated 2026-12-07; articles need a day between them\)/);
+  assert.match(seen['2026-12-09'], /^needed \(2 of 3/);
+  assert.match(seen['2026-12-10'], /^done/);
+  assert.match(seen['2026-12-11'], /^needed \(3 of 3/);
+  assert.match(seen['2026-12-12'], /^done \(weekend\)/);
 });
 
-step('validator: a blog on any weekday passes; a 2nd in the same ISO week fails; next week passes', () => {
+step('blog cadence: missed Monday still gives 2 articles (Tuesday, Thursday); a full week stops at 3', () => {
+  const missed = makeRepo();
+  const status = (root, today) => execFileSync('node', [BLOG_WEEK, '--today', today, '--root', root], { encoding: 'utf8' }).trim();
+  const written = [];
+  for (const date of ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11']) {
+    if (status(missed, date).startsWith('needed')) { writeBlog(missed, `post-${date}`, date); written.push(date); }
+  }
+  const full = makeRepo();
+  ['2026-12-07', '2026-12-09', '2026-12-11'].forEach((date) => writeBlog(full, `post-${date}`, date));
+  const afterThree = status(full, '2026-12-11');
+  rmSync(missed, { recursive: true, force: true });
+  rmSync(full, { recursive: true, force: true });
+  assert.deepEqual(written, ['2026-12-08', '2026-12-10']);
+  assert.match(afterThree, /^done \(3 of 3 already this week\)/);
+});
+
+step('validator: up to 3 articles per ISO week pass; a 4th or one on a back-to-back day fails', () => {
   const root = makeRepo();
-  writeBlog(root, 'wednesday-post', '2026-12-09');
-  const wednesday = validate(root, [], ['--blog', 'wednesday-post', '--blog-date', '2026-12-09']);
-  writeBlog(root, 'friday-post', '2026-12-11');
-  const second = validate(root, [], ['--blog', 'friday-post', '--blog-date', '2026-12-11']);
-  writeBlog(root, 'next-week-post', '2026-12-14');
-  const nextWeek = validate(root, [], ['--blog', 'next-week-post', '--blog-date', '2026-12-14']);
+  const check = (slug, date) => {
+    writeBlog(root, slug, date);
+    return validate(root, [], ['--blog', slug, '--blog-date', date]);
+  };
+  const monday = check('monday-post', '2026-12-07');
+  const wednesday = check('wednesday-post', '2026-12-09');
+  const friday = check('friday-post', '2026-12-11');
+  const sunday = check('sunday-post', '2026-12-13');
+  rmSync(join(root, 'src/content/blog/sunday-post.md'));
+  const thursday = check('thursday-post', '2026-12-10');
+  rmSync(join(root, 'src/content/blog/thursday-post.md'));
+  const nextMonday = check('next-monday-post', '2026-12-14');
   rmSync(root, { recursive: true, force: true });
-  assert.ok(wednesday.ok, wednesday.output);
-  assert.match(second.output, /2026-W50 already has a blog post \(wednesday-post\); max one per ISO week/);
-  assert.ok(nextWeek.ok, nextWeek.output);
+  assert.ok(monday.ok && wednesday.ok && friday.ok, [monday, wednesday, friday].map((r) => r.output).join('\n'));
+  assert.match(sunday.output, /2026-W50 already has 3 blog posts .*max 3 per ISO week/);
+  assert.match(thursday.output, /too close; articles need a day between them/);
+  assert.ok(nextMonday.ok, nextMonday.output);
 });
 
 step('validator: blog and posts are independent (a bad blog does not fail the posts)', () => {

@@ -6,7 +6,7 @@ Automatic social content and posting for Nukt, at $0 running cost.
 Mon–Fri 12:30 PKT   Windows laptop ─ run-daily.ps1 ─ claude -p daily-prompt.md (path-scoped tools)
 (+ logon, Mon–Fri)  research → today's posts (0, 1, or 2 for big news) + 1080x1080 cards → review
                     Friday also writes Saturday + Sunday (evergreen only)
-                    first successful run of each week also writes the blog post
+                    and, 2–3 times a week (never on back-to-back days), a blog post
                     → script guard (only content files changed) → schedule.mjs picks post times
                     → validator → build → script commits and pushes
                                    │
@@ -112,7 +112,7 @@ Right-click → **Run** to test. Logs: `agents\social\logs\daily-<time>.log`. La
 - **Dates:** today; Friday also Saturday and Sunday (tip, question or checklist only, at most 1 post each).
 - **Volume:** 1 post a day by default, a 2nd only for significant news (must be a news post), never more than 2, and 0 is fine.
 - **Rolling 7 days:** at most 2 CTA posts, 1 project showcase, 1 blog teaser.
-- **Weekly blog:** on the first successful run of each ISO week. Checked on its own; if it is missing, fails the validator or breaks the build, it is set aside to `agents\social\logs\blog-failed-<time>\`, the day's posts still go out, you get an alert, and the next weekday run that week tries again.
+- **Blog:** 2–3 articles per ISO week, written by weekday runs, never on the same or back-to-back days (`blog-week.mjs`). A normal week gives Monday, Wednesday and Friday; a missed day shifts the next article by a day, which still leaves at least two. Each article is checked on its own; if it is missing, fails the validator or breaks the build, it is set aside to `agents\social\logs\blog-failed-<time>\`, the day's posts still go out, you get an alert, and the next eligible weekday run tries again.
 - **Claude's tools** (no `--dangerously-skip-permissions`; anything else is refused): `WebSearch`, `WebFetch`; `Read` in `src/content/blog/` and `agents/social/`; `Write`/`Edit` in `src/content/blog/` and `agents/social/queue/`; shell only for `node agents/social/render-card.mjs`, `node agents/social/validate-queue.mjs`, `npm run build`. No git.
 - **If Claude fails or hits a usage limit:** nothing is committed (nothing posts), its files are saved to `agents\social\logs\failed-<time>\` and removed, and an alert is sent.
 - **Guard (script, not Claude):** only `src/content/blog/<slug>.md`, `agents/social/queue/<date>.json` and `agents/social/images/<date>-<n>.png` may change; no deletions, no commits by Claude. Otherwise the run aborts, keeps the files for inspection and alerts.

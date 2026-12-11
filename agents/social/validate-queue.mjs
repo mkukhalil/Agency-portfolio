@@ -7,14 +7,15 @@
  *
  * --dates checks each day file, its posts and schedule, and the rolling 7-day
  * mix (read from every queue file in the window). --blog checks a new blog
- * post: dated --blog-date, the only blog post in its ISO week, content rules.
+ * post: dated --blog-date, at most 3 per ISO week, never on the same or
+ * back-to-back days as another article, and the content rules.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { POST_WINDOW, addDays, easternParts, isoWeek, weekdayOf } from './worker/src/time.js';
 import { RULES } from './schedule.mjs';
-import { blogsInWeek } from './blog-week.mjs';
+import { BLOG_CADENCE, blogsInWeek, blogsTooClose } from './blog-week.mjs';
 
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -178,7 +179,7 @@ function checkPost(where, date, post, index) {
   return checkSchedule(where, date, post);
 }
 
-/** A new blog post: dated `date`, the only post in its ISO week, and passing the content rules. */
+/** A new blog post: dated `date`, within the weekly cadence (blog-week.mjs), and passing the content rules. */
 function checkBlog(date, slug) {
   const where = `blog/${slug}.md`;
   const file = join(BLOG, `${slug}.md`);
@@ -186,7 +187,11 @@ function checkBlog(date, slug) {
 
   const week = isoWeek(date);
   const others = blogsInWeek(week, ROOT).filter((post) => post.slug !== slug);
-  if (others.length) fail(where, `${week} already has a blog post (${others.map((post) => post.slug).join(', ')}); max one per ISO week`);
+  if (others.length >= BLOG_CADENCE.maxPerWeek) {
+    fail(where, `${week} already has ${others.length} blog posts (${others.map((post) => post.slug).join(', ')}); max ${BLOG_CADENCE.maxPerWeek} per ISO week`);
+  }
+  const close = blogsTooClose(date, ROOT, slug);
+  if (close.length) fail(where, `${close.map((post) => `${post.slug} (${post.date})`).join(', ')} is too close; articles need a day between them`);
 
   const source = readFileSync(file, 'utf8');
   const body = source.replace(/^---[\s\S]*?---/, '');

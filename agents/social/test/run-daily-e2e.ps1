@@ -6,7 +6,8 @@
   and runs the real run-daily.ps1 for:
 
     1. Tuesday, Monday missed: blog requested, published with the day's posts.
-    2. Wednesday: blog already done this week, not requested.
+    2. Wednesday: the day after an article, no blog requested.
+    2b. Thursday: second article of the week requested and published.
     3. Next Monday, blog fails validation: posts still committed and pushed,
        blog set aside, blog alert logged.
     4. Next Tuesday: blog retried and published.
@@ -63,7 +64,7 @@ try {
   $log = Get-ChildItem (Join-Path $Tree 'agents/social/logs') -Filter 'daily-*.log' | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content -Raw
   Assert-True ($log -match 'Found leftovers from an interrupted run') 'leftovers set aside'
   Assert-True ($log -match 'Alert not sent \(NUKT_ALERTS_OFF\): Earlier run was interrupted') 'interrupted-run alert raised (suppressed in tests)'
-  Assert-True ($r.Output -match 'plus the weekly blog post') 'blog requested and published'
+  Assert-True ($r.Output -match 'plus a blog post') 'blog requested and published'
   Assert-True ($files -match 'src/content/blog/e2e-blog-2027-03-09.md') 'blog pushed'
   Assert-True ($files -match 'agents/social/queue/2027-03-09.json') 'posts pushed'
 
@@ -71,9 +72,15 @@ try {
   $r = Invoke-Run '2027-03-10' 'ok'
   $files = Get-RemoteFiles
   Assert-True ($r.Exit -eq 0) 'run succeeds'
-  Assert-True ($r.Output -notmatch 'weekly blog post') 'blog not requested again this week'
-  Assert-True ($files -notmatch 'e2e-blog-2027-03-10') 'no second blog'
+  Assert-True ($r.Output -notmatch 'plus a blog post') 'no blog the day after one (needs a day between)'
+  Assert-True ($files -notmatch 'e2e-blog-2027-03-10') 'no blog on back-to-back days'
   Assert-True ($files -match 'agents/social/queue/2027-03-10.json') 'posts pushed'
+
+  Write-Output '2b. Thursday 2027-03-11: second article of the week'
+  $r = Invoke-Run '2027-03-11' 'ok'
+  $files = Get-RemoteFiles
+  Assert-True ($r.Exit -eq 0 -and $r.Output -match 'plus a blog post') 'second blog requested and published'
+  Assert-True ($files -match 'src/content/blog/e2e-blog-2027-03-11.md') 'second blog pushed'
 
   Write-Output '3. Next Monday 2027-03-15, blog fails validation'
   $r = Invoke-Run '2027-03-15' 'badblog'
@@ -85,7 +92,7 @@ try {
   Assert-True (-not [string]::IsNullOrEmpty($day.posts[0].schedule.facebook)) 'posts scheduled'
   $log = Get-ChildItem (Join-Path $Tree 'agents/social/logs') -Filter 'daily-*.log' | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content -Raw
   Assert-True ($log -match "Blog problem: Blog post 'e2e-blog-2027-03-15' failed validation") 'blog alert raised'
-  Assert-True ($log -match 'Alert not sent \(NUKT_ALERTS_OFF\): Weekly blog post not published') 'blog alert raised (suppressed in tests)'
+  Assert-True ($log -match 'Alert not sent \(NUKT_ALERTS_OFF\): Blog post not published') 'blog alert raised (suppressed in tests)'
   Assert-True ((Get-ChildItem (Join-Path $Tree 'agents/social/logs') -Directory -Filter 'blog-failed-*').Count -ge 1) 'failed blog saved for review'
   Assert-True (-not (git status --porcelain)) 'working tree clean afterwards'
 

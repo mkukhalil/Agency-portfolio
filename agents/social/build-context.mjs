@@ -65,7 +65,7 @@ console.log(`
 - Today: ${today} (${DAY_NAMES[weekdayOf(today)]})
 - Write one queue file for each of these dates:
 ${dateLines.join('\n')}
-- Weekly blog post: ${blogDay ? 'REQUIRED today: this ISO week has no blog post yet (this is the first successful run of the week, or an earlier attempt failed).' : 'not today: this week already has its blog post. Do not write one.'}
+- Blog post: ${blogDay ? 'REQUIRED today. We publish 2–3 articles a week; pick a topic, angle and audience that none of the existing posts below already covers.' : 'not today (2–3 a week, never on back-to-back days, weekdays only). Do not write one.'}
 
 ### Rolling 7-day mix (limits apply to every 7-day window)
 

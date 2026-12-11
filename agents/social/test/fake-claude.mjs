@@ -11,7 +11,7 @@ import { blogSource } from './blog-fixture.mjs';
 const prompt = readFileSync(0, 'utf8');
 const today = prompt.match(/^- Today: (\d{4}-\d{2}-\d{2})/m)[1];
 const dates = [...prompt.matchAll(/^- (\d{4}-\d{2}-\d{2}) \(\w+day\)/gm)].map((match) => match[1]);
-const blogRequired = /Weekly blog post: REQUIRED today/.test(prompt);
+const blogRequired = /Blog post: REQUIRED today/.test(prompt);
 const mode = process.env.FAKE_MODE ?? 'ok';
 
 if (mode === 'limit') {
