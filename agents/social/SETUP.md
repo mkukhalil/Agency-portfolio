@@ -335,6 +335,7 @@ Covers a missed Monday (blog on Tuesday), no second blog that week, a failing bl
 | Skip one post | Remove it from `posts` in `agents/social/queue/<date>.json` (or `"posts": []`), commit and push before its time |
 | Change a post's time | Edit its `schedule` (UTC ISO) in the day file and push |
 | Redo today's posts | Before the first scheduled time: delete today's day file and images, push, then run the task |
+| Add a blog article now (if one is due) | `powershell -ExecutionPolicy Bypass -File agents\social\run-daily.ps1 -BlogOnly` (same guard, validator and build; writes no social posts) |
 | See today's times | `agents/social/queue/<date>.json` → each post's `scheduleEastern` |
 | Retry a failed platform | The Worker never retries. Post it by hand, or delete KV key `item:<post id>:<platform>` (only if you are sure it did not post) |
 | See what happened | Monday digest, `npx wrangler tail`, KV keys `log:<date>`, `item:<post id>:<platform>`, `pending` |

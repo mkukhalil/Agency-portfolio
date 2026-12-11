@@ -31,8 +31,11 @@
   -StartInMinutes  one-off quick schedule: the post's first platform goes out this
                  many minutes after scheduling (+0-10), the second 30-60 minutes later.
                  Only for today's US Eastern date; one post.
+  -BlogOnly      write only the blog article that is due today (blog-week.mjs), even
+                 if today's social run already completed. No queue files, cards or
+                 schedules; the guard allows only src/content/blog/<slug>.md.
 #>
-param([switch] $Preview, [switch] $WeekdaysOnly, [switch] $GuardOnly, [string] $Today, [int] $StartInMinutes = 0)
+param([switch] $Preview, [switch] $WeekdaysOnly, [switch] $GuardOnly, [string] $Today, [int] $StartInMinutes = 0, [switch] $BlogOnly)
 
 $ErrorActionPreference = 'Continue'
 $Now = if ($Today) { [datetime]::ParseExact($Today, 'yyyy-MM-dd', $null) } else { (Get-Date).Date }
@@ -54,6 +57,11 @@ $DayFiles = @($Dates | ForEach-Object { "agents/social/queue/$_.json" })
 # The only paths a run may change. Everything else aborts the push.
 $ContentPaths = @('src/content/blog', 'agents/social/queue', 'agents/social/images')
 $AllowedChange = '^(src/content/blog/[a-z0-9-]+\.md|agents/social/queue/\d{4}-\d{2}-\d{2}\.json|agents/social/images/\d{4}-\d{2}-\d{2}-[12]\.png)$'
+if ($BlogOnly) {
+  $Dates = @()
+  $DayFiles = @()
+  $AllowedChange = '^src/content/blog/[a-z0-9-]+\.md$'
+}
 
 $Stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
 $LogDir = Join-Path $Root 'agents/social/logs'
@@ -178,8 +186,10 @@ function Test-Done { git cat-file -e "HEAD:$TodayFile" 2>$null; return $LASTEXIT
 # A blog post is due 2-3 times per ISO week on weekdays, never on back-to-back days (blog-week.mjs).
 function Get-BlogStatus { (node agents/social/blog-week.mjs --today $TodayText) -join '' }
 function Get-ContextArgs([bool] $BlogNeeded) {
-  $contextArgs = @('agents/social/build-context.mjs', '--today', $TodayText, '--dates', ($Dates -join ','))
+  $contextDates = if ($BlogOnly) { $TodayText } else { $Dates -join ',' }
+  $contextArgs = @('agents/social/build-context.mjs', '--today', $TodayText, '--dates', $contextDates)
   if ($BlogNeeded) { $contextArgs += '--blog' }
+  if ($BlogOnly) { $contextArgs += '--blog-only' }
   return $contextArgs
 }
 
@@ -207,7 +217,7 @@ if ($Preview) {
   exit 0
 }
 
-if (Test-Done) { Exit-Run 0 "Today's run ($TodayText) already completed. Skipping." }
+if (-not $BlogOnly -and (Test-Done)) { Exit-Run 0 "Today's run ($TodayText) already completed. Skipping." }
 if (-not $Claude) { Exit-Run 1 'Claude Code CLI not found. Install it and sign in (see agents/social/SETUP.md).' -KeepFiles }
 # A run killed mid-way (e.g. by a Windows restart) leaves only its untracked content
 # files behind. Set those aside so they don't block every later day; anything else in
@@ -225,12 +235,13 @@ if ($Leftover) {
 Write-Log "Run $TodayText for $($Dates -join ', '): syncing with origin"
 git pull --ff-only *>> $Log
 if ($LASTEXITCODE -ne 0) { Exit-Run 1 'git pull --ff-only failed (diverged branch). Fix the repo and re-run.' -KeepFiles }
-if (Test-Done) { Exit-Run 0 "Today's run ($TodayText) was completed elsewhere. Skipping." }
+if (-not $BlogOnly -and (Test-Done)) { Exit-Run 0 "Today's run ($TodayText) was completed elsewhere. Skipping." }
 
 $BlogStatus = Get-BlogStatus
 # Blog posts belong to weekday runs; a manual weekend run never writes one.
 $BlogNeeded = $BlogStatus -like 'needed*' -and $Now.DayOfWeek -notin @('Saturday', 'Sunday')
 Write-Log "Blog: $BlogStatus"
+if ($BlogOnly -and -not $BlogNeeded) { Exit-Run 0 "No blog article is due today ($BlogStatus). Nothing to do." }
 $ContextArgs = Get-ContextArgs $BlogNeeded
 $Context = (node @ContextArgs) -join "`n"
 if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Could not build the run context.' -KeepFiles }
@@ -255,7 +266,7 @@ if ($ClaudeExit -ne 0 -or -not $Result -or $Result.is_error -or $Result.subtype 
   Exit-Run 1 "$reason. Nothing will be posted for $($Dates -join ', ')."
 }
 
-$Missing = $DayFiles | Where-Object { -not (Test-Path $_) }
+$Missing = @($DayFiles | Where-Object { -not (Test-Path $_) })
 if ($Missing) { Exit-Run 1 "Claude did not write: $($Missing -join ', '). Its summary: $($Result.result)" }
 
 # Blog first, on its own: a problem here sets the blog aside but never stops the posts.
@@ -278,16 +289,21 @@ if (-not $BlogNeeded -and $NewBlogs) {
   if ($LASTEXITCODE -ne 0) { Set-BlogAside $NewBlogs; $NewBlogs = @(); $BlogProblem = "Blog post '$Slug' failed validation (see log); it was not published." }
 }
 
-$ScheduleArgs = @('agents/social/schedule.mjs')
-if ($StartInMinutes -gt 0) { $ScheduleArgs += '--start-in', $StartInMinutes }
-node @ScheduleArgs @DayFiles *>> $Log
-if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Scheduling failed (see log); nothing was committed.' }
+if ($BlogOnly -and $BlogProblem) { Exit-Run 1 "Blog-only run: $BlogProblem" }
 
-# Posts are validated after the blog decision, so a teaser can never point at a blog that was set aside.
-node agents/social/validate-queue.mjs --dates ($Dates -join ',') *>> $Log
-if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Validator failed for the posts (see log); nothing was committed.' }
+if (-not $BlogOnly) {
+  $ScheduleArgs = @('agents/social/schedule.mjs')
+  if ($StartInMinutes -gt 0) { $ScheduleArgs += '--start-in', $StartInMinutes }
+  node @ScheduleArgs @DayFiles *>> $Log
+  if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Scheduling failed (see log); nothing was committed.' }
+
+  # Posts are validated after the blog decision, so a teaser can never point at a blog that was set aside.
+  node agents/social/validate-queue.mjs --dates ($Dates -join ',') *>> $Log
+  if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Validator failed for the posts (see log); nothing was committed.' }
+}
 
 npm run build *>> $Log
+if ($LASTEXITCODE -ne 0 -and $BlogOnly) { Exit-Run 1 'Site build failed with the blog article; nothing was committed.' }
 if ($LASTEXITCODE -ne 0 -and $NewBlogs) {
   Set-BlogAside $NewBlogs; $NewBlogs = @()
   $BlogProblem = 'The site build failed with the new blog post; it was not published.'
@@ -297,8 +313,8 @@ if ($LASTEXITCODE -ne 0 -and $NewBlogs) {
 }
 if ($LASTEXITCODE -ne 0) { Exit-Run 1 'Site build failed; nothing was committed.' }
 
-$Message = "Social content for $($Dates -join ', ')"
-if ($NewBlogs) { $Message += " + blog $([IO.Path]::GetFileNameWithoutExtension($NewBlogs[0]))" }
+$Message = if ($BlogOnly) { "Blog: $([IO.Path]::GetFileNameWithoutExtension($NewBlogs[0]))" } else { "Social content for $($Dates -join ', ')" }
+if ($NewBlogs -and -not $BlogOnly) { $Message += " + blog $([IO.Path]::GetFileNameWithoutExtension($NewBlogs[0]))" }
 git add -- @ContentPaths *>> $Log
 git commit -m $Message *>> $Log
 if ($LASTEXITCODE -ne 0) { Exit-Run 1 'git commit failed.' }
@@ -317,6 +333,7 @@ if ($LASTEXITCODE -ne 0) {
   if ($LASTEXITCODE -ne 0) { Exit-Run 1 'git push failed after one rebase retry. The commit is local only, so nothing will be posted until it is pushed.' -KeepFiles }
 }
 
+if ($BlogOnly) { Exit-Run 0 "Blog-only run $TodayText done: $([IO.Path]::GetFileNameWithoutExtension($NewBlogs[0])) published and pushed." }
 $Count = ($DayFiles | ForEach-Object { (Get-Content -Raw $_ | ConvertFrom-Json).posts.Count } | Measure-Object -Sum).Sum
 if ($BlogProblem) {
   $retry = if ($Now.DayOfWeek -eq 'Friday') { 'This was the last weekday run of the week; next week starts fresh.' } else { 'The next weekday run will try again (2-3 articles a week, never on back-to-back days).' }

@@ -20,6 +20,7 @@ const option = (name) => args[args.indexOf(name) + 1];
 const today = option('--today');
 const dates = option('--dates').split(',');
 const blogDay = args.includes('--blog');
+const blogOnly = args.includes('--blog-only');
 
 const readDay = (date) => {
   const file = join(QUEUE, `${date}.json`);
@@ -63,8 +64,7 @@ console.log(`
 ## Run context
 
 - Today: ${today} (${DAY_NAMES[weekdayOf(today)]})
-- Write one queue file for each of these dates:
-${dateLines.join('\n')}
+${blogOnly ? '' : '- Write one queue file for each of these dates:\n'}${blogOnly ? '- BLOG-ONLY RUN: today\'s social posts are already done. Do not write, edit or render any queue files or cards; Steps 2–4 and 6 do not apply. Write only the blog post (Step 5), then run the blog validator and npm run build.' : dateLines.join('\n')}
 - Blog post: ${blogDay ? 'REQUIRED today. We publish 2–3 articles a week; pick a topic, angle and audience that none of the existing posts below already covers.' : 'not today (2–3 a week, never on back-to-back days, weekdays only). Do not write one.'}
 
 ### Rolling 7-day mix (limits apply to every 7-day window)

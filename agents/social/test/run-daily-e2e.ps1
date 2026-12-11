@@ -115,6 +115,17 @@ try {
   $r = Invoke-Run '2027-03-16' 'ok'
   Assert-True ($r.Exit -eq 0 -and $r.Output -match 'already completed') 'skipped'
 
+  Write-Output '6b. -BlogOnly on Thursday 2027-03-18 (no social run that day)'
+  $env:FAKE_MODE = 'ok'
+  $out = powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Tree 'agents\social\run-daily.ps1') -Today 2027-03-18 -BlogOnly 2>&1 | Out-String
+  $blogOnlyExit = $LASTEXITCODE
+  $files = Get-RemoteFiles
+  Assert-True ($blogOnlyExit -eq 0 -and $out -match 'Blog-only run 2027-03-18 done') 'blog-only run succeeds'
+  Assert-True ($files -match 'src/content/blog/e2e-blog-2027-03-18.md') 'blog article pushed'
+  Assert-True ($files -notmatch 'queue/2027-03-18') 'no queue file written'
+  $out = powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Tree 'agents\social\run-daily.ps1') -Today 2027-03-19 -BlogOnly 2>&1 | Out-String
+  Assert-True ($LASTEXITCODE -eq 0 -and $out -match 'No blog article is due today') 'blog-only the next day: nothing due (needs a day between)'
+
   Write-Output '7. Task launcher (as Task Scheduler starts it, from outside the project)'
   $launcher = Join-Path $Tree 'agents\social\launch-daily.ps1'
   $env:LOCALAPPDATA = $Work  # keep the launcher's log inside the test folder
