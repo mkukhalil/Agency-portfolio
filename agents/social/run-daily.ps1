@@ -209,7 +209,18 @@ if ($Preview) {
 
 if (Test-Done) { Exit-Run 0 "Today's run ($TodayText) already completed. Skipping." }
 if (-not $Claude) { Exit-Run 1 'Claude Code CLI not found. Install it and sign in (see agents/social/SETUP.md).' -KeepFiles }
-if (git status --porcelain --untracked-files=all) { Exit-Run 1 'Working tree is not clean; the guard needs a clean start. Commit or stash first.' -KeepFiles }
+# A run killed mid-way (e.g. by a Windows restart) leaves only its untracked content
+# files behind. Set those aside so they don't block every later day; anything else in
+# the tree is unexpected and still stops the run.
+$Leftover = @(Get-ChangedPaths)
+if ($Leftover) {
+  $OnlyRunOutput = -not ($Leftover | Where-Object { $_.Status -ne '??' -or $_.Path -notmatch $AllowedChange })
+  if (-not $OnlyRunOutput) { Exit-Run 1 'Working tree is not clean; the guard needs a clean start. Commit or stash first.' -KeepFiles }
+  $LeftoverList = ($Leftover | ForEach-Object { $_.Path }) -join ', '
+  Write-Log "Found leftovers from an interrupted run: $LeftoverList"
+  Remove-RunOutput
+  Send-Alert "Earlier run was interrupted ($TodayText)" "A previous daily run stopped before committing (for example, Windows restarted mid-run). Its uncommitted files were set aside in agents/social/logs and not posted: $LeftoverList. Today's run continues normally."
+}
 
 Write-Log "Run $TodayText for $($Dates -join ', '): syncing with origin"
 git pull --ff-only *>> $Log
