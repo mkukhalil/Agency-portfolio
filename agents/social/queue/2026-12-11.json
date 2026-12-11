@@ -25,6 +25,30 @@
         "facebook": "Fri, Dec 11, 12:17 PM ET",
         "linkedin": "Fri, Dec 11, 11:04 AM ET"
       }
+    },
+    {
+      "id": "2026-12-11-2",
+      "type": "showcase",
+      "audience": "everyone",
+      "cta": false,
+      "linkedin": "A website can look perfect to visitors and still give search engines very little to read.\n\nThat was the starting point for Brand Scaling, a New York DTC ecommerce agency.\n\nTheir site was a React single-page app, which means most of each page is built by JavaScript in the browser. We turned it into a 252-page prerendered site, so every page arrives as ready-made HTML that Google and AI tools can read straight away.\n\nWhat the work covered:\n- Technical SEO\n- Answer Engine Optimization (AEO): helping AI assistants understand and cite the brand\n- JSON-LD entity architecture: structured data that tells search engines who the business is and how its pages connect\n- Digital PR\n\nIn founder Gaurav Kapoor's words, \"it really increased my interaction and impressions.\"\n\nSee the live site: {link}\n\nDo you know how your own website is built: one JavaScript app, or ready-made pages?\n\n#SEO #AISearch #WebDevelopment",
+      "facebook": "A website can look great to people and still give Google very little to read.\n\nThat was the case for Brand Scaling, a New York ecommerce agency. Their site was one big JavaScript app. We turned it into 252 prerendered pages, each ready-made for search engines and AI tools, and added structured data that explains who the business is.\n\nFounder Gaurav Kapoor: \"it really increased my interaction and impressions.\"\n\nTake a look: {link}\n\nDo you know how your own website is built?\n\n#SEO #AISearch",
+      "link": "https://www.brandscalinghacks.com",
+      "image": "agents/social/images/2026-12-11-2.png",
+      "card": {
+        "kicker": "Our work",
+        "headline": "From one React app to 252 prerendered pages"
+      },
+      "sources": [],
+      "schedule": {
+        "facebook": "2026-12-11T12:06:00.000Z",
+        "linkedin": "2026-12-11T11:31:00.000Z"
+      },
+      "scheduleEastern": {
+        "facebook": "Fri, Dec 11, 7:06 AM ET",
+        "linkedin": "Fri, Dec 11, 6:31 AM ET"
+      }
     }
-  ]
+  ],
+  "note": "Post 2 is the Dec 9 showcase that a restart kept from posting; sent early by request, outside the usual 08:00-18:00 ET window."
 }
