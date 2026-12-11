@@ -129,7 +129,7 @@ The Worker reads queue files from the private repo.
 
 1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
 2. Name `nukt-social-worker`, expiry up to 1 year (calendar reminder; an expired token produces a GitHub 401 alert).
-3. Repository access: **Only select repositories** → `mkukhalil/Agency-portfolio`.
+3. Repository access: **Only select repositories** → `mkukhalil/Nukt`.
 4. Permissions: **Contents: Read-only**. Nothing else.
 5. Copy it for `GITHUB_TOKEN` in step 7.
 

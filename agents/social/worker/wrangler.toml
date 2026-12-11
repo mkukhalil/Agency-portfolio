@@ -19,7 +19,7 @@ name = "EMAIL"
 allowed_sender_addresses = ["alerts@nukt.agency"]
 
 [vars]
-GITHUB_REPO = "mkukhalil/Agency-portfolio"
+GITHUB_REPO = "mkukhalil/Nukt"
 GITHUB_BRANCH = "main"
 # Card images are served by the site build at <SITE_URL>/social/<date>-<n>.png
 SITE_URL = "https://nukt.agency"
